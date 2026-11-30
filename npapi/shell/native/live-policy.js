@@ -37,6 +37,19 @@ function javaResource(uri,type,types,source,javaAcceptance,mime){
  }
  return javaArchive(uri)&&typeIs(type,types,['TYPE_OBJECT_SUBREQUEST','TYPE_INTERNAL_OBJECT_SUBREQUEST','TYPE_OTHER']);
 }
+// Only the three fixed startup resources are permitted on the session's
+// existing loopback origin. Never give an institutional principal local access.
+function startupResource(uri,type,local,types,source,javaAcceptance,mime){
+ if(!javaAcceptance||!uri||uri.prePath!==local||uri.userPass||(source&&source!==local&&source!=='trusted-chrome'))return false;
+ var path=uri.spec.substring(local.length);
+ if(path==='/java-startup/'&&type===types.TYPE_DOCUMENT)return !source||source==='trusted-chrome'||source===local;
+ if(path==='/java-startup/start.js')return source===local&&typeIs(type,types,['TYPE_SCRIPT','TYPE_INTERNAL_SCRIPT','TYPE_INTERNAL_SCRIPT_PRELOAD']);
+ if(path==='/java-startup/'||path==='/java-startup/fixture.jar'){
+  if(typeIs(type,types,['TYPE_OBJECT','TYPE_INTERNAL_OBJECT','TYPE_INTERNAL_EMBED']))return source===local&&/^application\/x-java-(?:applet|vm)(?:$|[;\s])/i.test(mime||'');
+  return path==='/java-startup/fixture.jar'&&(!source||source===local)&&typeIs(type,types,['TYPE_OBJECT_SUBREQUEST','TYPE_INTERNAL_OBJECT_SUBREQUEST','TYPE_OTHER']);
+ }
+ return false;
+}
 function pageAllows(uri,type,local,types,source,fixture,javaAcceptance,mime){
  if(!uri)return false;
  var doc=documentType(type,types), approved=approvedSource(source,local,fixture), chrome=source==='trusted-chrome';
@@ -47,7 +60,7 @@ function pageAllows(uri,type,local,types,source,fixture,javaAcceptance,mime){
  if(uri.prePath===local){
   // The control origin is not a portal. Never expose it to institutional content.
   if(source&&!chrome&&source!==local)return false;
-  if(!fixture)return (doc&&type===types.TYPE_DOCUMENT&&uri.spec===local+'/')||
+  if(!fixture)return startupResource(uri,type,local,types,source,javaAcceptance,mime)||(doc&&type===types.TYPE_DOCUMENT&&uri.spec===local+'/')||
     ((!source||chrome)&&typeIs(type,types,['TYPE_XMLHTTPREQUEST','TYPE_INTERNAL_XMLHTTPREQUEST']));
   if(!source||chrome)return (doc&&type===types.TYPE_DOCUMENT&&uri.spec===local+'/')||
     typeIs(type,types,['TYPE_XMLHTTPREQUEST','TYPE_INTERNAL_XMLHTTPREQUEST']);
@@ -123,6 +136,7 @@ if(typeof module!=='undefined')module.exports.openInstitution=openInstitution;
 
 function pageMethodAllows(method,uri,type,local,types,source,fixture,javaAcceptance,mime){
  if(method!=='GET'&&method!=='HEAD'&&method!=='POST')return false;
+ if(uri&&uri.prePath===local&&uri.spec.indexOf(local+'/java-startup/')===0&&method==='POST')return false;
  if(!pageAllows(uri,type,local,types,source,fixture,javaAcceptance,mime))return false;
  return method!=='POST'||(source===uri.prePath&&
   (documentType(type,types)||typeIs(type,types,['TYPE_XMLHTTPREQUEST','TYPE_INTERNAL_XMLHTTPREQUEST','TYPE_FETCH','TYPE_INTERNAL_FETCH'])));
@@ -138,9 +152,10 @@ if(typeof module!=='undefined'){
 /* Redirects are checked at the next channel. Their intermediate response may
  * have no HTML body or Content-Type; do not cancel before native redirect.
  * 304 likewise reuses a previously validated cached entity. */
-function pageResponseAllows(status,contentType,disposition,type,types,uri,source,javaAcceptance){
+function pageResponseAllows(status,contentType,disposition,type,types,uri,source,javaAcceptance,local){
  if(/^\s*attachment/i.test(disposition||''))return false;
  if(status>=300&&status<400)return true;
+ if(local&&uri&&uri.spec===local+'/java-startup/fixture.jar'&&startupResource(uri,type,local,types,source,javaAcceptance,'application/x-java-applet'))return /^application\/(?:java-archive|x-java-archive|octet-stream)(?:$|;)/i.test(contentType||'');
  if(javaResource(uri,type,types,source,javaAcceptance,'application/x-java-applet')&&javaArchive(uri)){
   if(customOrigin(uri.prePath)&&/^(?:application\/(?:java-vm|java|x-java-class))(?:$|;)/i.test(contentType||''))return true;
   return /^(?:application\/(?:java-archive|x-java-archive|octet-stream|x-java-applet|x-java-vm)|binary\/octet-stream)(?:$|;)/i.test(contentType||'');

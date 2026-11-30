@@ -42,7 +42,7 @@ function policyReport(detail,count){
   x.send('nonce='+encodeURIComponent(get('nonce',''))+'&detail='+encodeURIComponent(detail)+'&count='+count);
  }catch(e){}
 }
-var liveGuard=null;
+var liveGuard=null, javaWarmupComplete=false, javaWarmupOwner=null;
 function installLiveGuard(){
  var local=get('origin',''), port=Number(local.split(':').pop()), p=Services.prefs;
  var javaAcceptance=p.prefIsLocked(prefix+'javaacceptance')&&get('javaacceptance','')==='true';
@@ -141,7 +141,7 @@ function installLiveGuard(){
    else if(source==='trusted-chrome'){var loading=sourceOf(info.loadingPrincipal);if(scope.approvedSource(loading,local,fixture))source=loading;}
    // Only the launcher-owned control requests bypass the fixture's HTTP rules.
    if(ch.URI.prePath===local && (!source||source==='trusted-chrome'))return;
-   var javaHint=javaAcceptance && scope.javaArchive(ch.URI)?'application/x-java-applet':'';
+   var javaHint=javaAcceptance && (scope.javaArchive(ch.URI)||ch.URI.spec===local+'/java-startup/fixture.jar')?'application/x-java-applet':'';
    if(!locked()||!scope.pageMethodAllows(ch.requestMethod,ch.URI,type,local,cp,source,fixture,javaAcceptance,javaHint)){
     pendingDenials.add(ch.URI,type,source?'principal-present':'no-principal','http-request');
     ch.cancel(Components.results.NS_ERROR_ABORT);return;
@@ -152,7 +152,7 @@ function installLiveGuard(){
     var contentType='', status=0;
     try{contentType=ch.contentType;}catch(e){}
     try{status=ch.responseStatus;}catch(e){}
-    if(!scope.pageResponseAllows(status,contentType,disposition,type,cp,ch.URI,source,javaAcceptance)){
+    if(!scope.pageResponseAllows(status,contentType,disposition,type,cp,ch.URI,source,javaAcceptance,local)){
      pendingDenials.add(ch.URI,type,'principal-present','http-response');
      ch.cancel(Components.results.NS_ERROR_ABORT);
     }
@@ -381,11 +381,55 @@ function attach(w){
   if(name==='recoverSession'){done(new Error('Owned stale state is recovered on startup. Close MKSign normally and restart; active sessions are not modified.'));return;}
   if(name==='repairRuntime'){done(new Error('Repair requires an offline verified runtime replacement; active runtime left unchanged.'));return;}
   if(fixture||!key){done(new Error('Action unavailable in this session.'));return;}
-  if(name==='javaControlPanel'&&!confirmed&&!Services.prompt.confirm(w,'MKSign',prefs().language==='mk'?'MKSign \u045c\u0435 \u0441\u0435 \u0437\u0430\u0442\u0432\u043e\u0440\u0438 \u0438 \u045c\u0435 \u0433\u043e \u043e\u0442\u0432\u043e\u0440\u0438 Java Control Panel. \u041f\u043e\u0441\u0442\u0430\u0432\u043a\u0438\u0442\u0435 \u043c\u043e\u0436\u0435 \u0434\u0430 \u0432\u043b\u0438\u0458\u0430\u0430\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438 Java \u0430\u043f\u043b\u0438\u043a\u0430\u0446\u0438\u0438. \u0417\u0430\u0447\u0443\u0432\u0430\u0458\u0442\u0435 \u0433\u0438 \u0444\u043e\u0440\u043c\u0443\u043b\u0430\u0440\u0438\u0442\u0435.':'MKSign will close and open its bundled Java Control Panel, then restart. Native settings can affect other Java applications for this user. Save any open forms. Continue?')){done(new Error('Cancelled'));return;}
+  if(name==='javaControlPanel'&&!confirmed&&!Services.prompt.confirm(w,'MKSign',prefs().language==='mk'?'MKSign \u045c\u0435 \u0441\u0435 \u0437\u0430\u0442\u0432\u043e\u0440\u0438 \u0438 \u045c\u0435 \u0433\u043e \u043e\u0442\u0432\u043e\u0440\u0438 Java Control Panel. \u0410\u043a\u043e \u043d\u0435 \u043f\u043e\u0441\u0442\u043e\u0438 deployment.properties, MKSign \u043f\u0440\u0432\u043e \u045c\u0435 \u0433\u043e \u0441\u043e\u0437\u0434\u0430\u0434\u0435 \u043f\u043e\u0447\u0435\u0442\u043d\u0438\u043e\u0442 \u043a\u0430\u0442\u0430\u043b\u043e\u0433 \u0437\u0430 \u0432\u0433\u0440\u0430\u0434\u0435\u043d\u0430\u0442\u0430 Java. \u041f\u043e\u0441\u0442\u0430\u0432\u043a\u0438\u0442\u0435 \u043c\u043e\u0436\u0435 \u0434\u0430 \u0432\u043b\u0438\u0458\u0430\u0430\u0442 \u043d\u0430 \u0434\u0440\u0443\u0433\u0438 Java \u0430\u043f\u043b\u0438\u043a\u0430\u0446\u0438\u0438. \u0417\u0430\u0447\u0443\u0432\u0430\u0458\u0442\u0435 \u0433\u0438 \u0444\u043e\u0440\u043c\u0443\u043b\u0430\u0440\u0438\u0442\u0435.':'MKSign will close and open its bundled Java Control Panel, then restart. If no deployment.properties exists, MKSign will create the initial bundled-Java catalog first. Native settings can affect other Java applications for this user. Save any open forms. Continue?')){done(new Error('Cancelled'));return;}
   if(name==='runFixture'&&!Services.prompt.confirm(w,'MKSign','Close this browser session and run the localhost Java and LiveConnect fixture? Unsaved forms may be lost.')){done(new Error('Cancelled'));return;}
   var paths={runFixture:'/native/fixture',checkMiddleware:'/native/middleware',checkRuntime:'/native/runtime',javaStartup:'/native/java-start',javaControlPanel:'/native/java-control-panel',checkConnectivity:'/native/connectivity',captureReport:'/native/report'};
   if(!paths[name]||(!completion&&name!=='runFixture'&&name!=='checkMiddleware')){done(new Error('Action unavailable in this session.'));return;}
   nativeRequest(paths[name],'',function(err,value){if(!err){if(name==='checkMiddleware')middlewareResult=value;if(name==='checkRuntime'||name==='javaStartup')javaResult=value;if(name==='captureReport'){lastReport=value.replace(/\s+$/,'');value='Diagnostic ZIP created: '+lastReport;}}done(err,value);});
+ }
+ // Run the same synthetic applet in the actual institutional browser and
+ // staged JRE, before the first Java shortcut. No diagnostic-mode restart.
+ function ensureJavaWarmup(id){
+  if(get('javaacceptance','')!=='true'||!Services.prefs.prefIsLocked(prefix+'javaacceptance')||javaWarmupComplete)return true;
+  if(javaWarmupOwner){if(javaWarmupOwner.win===w&&javaWarmupOwner.browser===w.gBrowser.selectedBrowser)javaWarmupOwner.id=id;return false;}
+  var browser=w.gBrowser.selectedBrowser, target=origin+'/java-startup/', initial=browser.currentURI.spec;
+  var previous=initial===target?browser.contentDocument:null;
+  var run={win:w,browser:browser,id:id,cancelled:false,timer:null};javaWarmupOwner=run;
+  var deadline=Date.now()+135000, arrived=false;
+  function owned(){return !run.cancelled&&!w.closed&&javaWarmupOwner===run;}
+  function finish(ok,message){
+   if(!owned())return;
+   if(run.timer!==null)w.clearTimeout(run.timer);
+   javaWarmupOwner=null;
+   if(ok){javaWarmupComplete=true;log('JAVA_STARTUP_READY');host.activateProfile(run.id);}
+   else if(message){log('JAVA_STARTUP_NOT_READY');alert(message);}
+  }
+  function retry(){if(owned())run.timer=w.setTimeout(poll,500);}
+  function poll(){
+   if(!owned())return;
+   if(w.gBrowser.selectedBrowser!==browser){finish(false);return;}
+   if(Date.now()>=deadline){finish(false,'Java initialization timed out. Check native Java prompts, then select the website again. Settings still provides the diagnostic and Control Panel.');return;}
+   try{
+    var uri=browser.currentURI.spec;
+    if(uri!==target){if(arrived||uri!==initial){finish(false);return;}retry();return;}
+    arrived=true;
+    var doc=browser.contentDocument;
+    if(!doc||doc===previous||doc.documentURI!==target){retry();return;}
+    var el=doc.getElementById('startup-status'), state=el&&el.getAttribute('data-state');
+    if(state==='failed'){finish(false,'Java initialization failed. Check native Java prompts, then select the website again.');return;}
+    if(state!=='ready'){retry();return;}
+    nativeRequest('/native/java-warmup-status','bridge=ready',function(err,value){
+     if(!owned())return;
+     if(Date.now()>=deadline){retry();return;}
+     if(w.gBrowser.selectedBrowser!==browser||browser.currentURI.spec!==target){finish(false);return;}
+     if(!err&&value==='ready'){finish(true);return;}
+     retry();
+    });
+   }catch(e){retry();}
+  }
+  try{if(initial===target)browser.reload();else browser.loadURIWithFlags(target,{flags:0,triggeringPrincipal:Services.scriptSecurityManager.getSystemPrincipal()});log('JAVA_STARTUP_REQUESTED');retry();}
+  catch(e){finish(false,'Could not open the local Java initialization page.');}
+  return false;
  }
  var lastReport='';
  var host={language:prefs().language,startupMode:prefs().startupMode,
@@ -410,6 +454,7 @@ function attach(w){
     if(get('javaacceptance','')==='true'&&/^https:\/\//.test(p.url)&&Services.prompt.confirm(w,'MKSign','Use bundled Java for this trusted legacy website? This permits applets for its origin. The outdated runtime is not suitable for untrusted websites. Restart is required.')){selectForRestart(true);return;}
     if(!Services.prompt.confirm(w,'MKSign','This shortcut does not have Java permission. Open it in the separate Java-disabled browser?'))return;
     nativeRequest('/native/general','scope=default&id='+encodeURIComponent(id)+'&mode='+encodeURIComponent(ui?ui.getMode():prefs().startupMode),function(err){if(err){alert(err.message);return;}if(prefs().rememberSite){var v=prefs();v.lastProfileId=id;saveCompletion(v,function(e){if(e)alert(e.message);});}});return;}
+   if(!ensureJavaWarmup(id))return;
    var result=liveGuard.openInstitution(canonical,[{id:canonical,url:p.url,enabled:true}],true,function(url){
     return liveGuard.permit(Services.io.newURI(url,null,null),Ci.nsIContentPolicy.TYPE_DOCUMENT);
    },function(){return w.gBrowser.selectedBrowser;},function(){return Services.scriptSecurityManager.getSystemPrincipal();},navReport);
@@ -470,6 +515,7 @@ function attach(w){
   windowCommandBusy=true;nativeRequest('/native/window-command','',function(err,value){windowCommandBusy=false;if(!err&&value==='settings'&&!w.closed){try{w.focus();host.openSettings();}catch(e){log('SETTINGS_WINDOW_OPEN_FAILED');}}});
  },750);}
  function detach(){
+  if(javaWarmupOwner&&javaWarmupOwner.win===w){javaWarmupOwner.cancelled=true;if(javaWarmupOwner.timer!==null)w.clearTimeout(javaWarmupOwner.timer);javaWarmupOwner=null;}
   if(windowCommandTimer!==null)w.clearInterval(windowCommandTimer);
   w.removeEventListener('unload',detach,false);
   w.gBrowser.removeProgressListener(progress);
@@ -481,7 +527,7 @@ function attach(w){
  mounts.push({win:w,detach:detach});
  w.addEventListener('unload',detach,false);
  log('ATTACHED');
- if(completion&&live&&!exitProbe&&!startupSiteChosen){startupSiteChosen=true;var tries=0;function chooseStartup(){if(!active||!ui||w.closed)return;if(!liveGuard||!liveGuard.ready){if(++tries<120)w.setTimeout(chooseStartup,250);return;}if(w.gBrowser.currentURI.prePath!==origin)return;var notice=get('javaInitNotice','');if(Services.prefs.prefIsLocked(prefix+'javaInitNotice')&&notice&&Services.prompt.confirm(w,'MKSign', (notice==='expiration-block'?'Java has recorded an expiration block.':'Java runtime catalog has not been initialized.')+' Open the bundled Java Control Panel before using applets? MKSign will close and restart afterward. Native settings can affect other Java applications for this user. Native security decisions are not overridden.')){action('javaControlPanel',function(err){if(err)alert(err.message);},true);return;}var p=prefs();var id=p.rememberSite&&p.lastProfileId?p.lastProfileId:p.defaultProfileId;if(id)host.activateProfile(id);}w.setTimeout(chooseStartup,250);}
+ if(completion&&live&&!exitProbe&&!startupSiteChosen){startupSiteChosen=true;var tries=0;function chooseStartup(){if(!active||!ui||w.closed)return;if(!liveGuard||!liveGuard.ready){if(++tries<120)w.setTimeout(chooseStartup,250);return;}if(w.gBrowser.currentURI.prePath!==origin||javaWarmupOwner)return;var notice=get('javaInitNotice','');if(Services.prefs.prefIsLocked(prefix+'javaInitNotice')&&notice&&Services.prompt.confirm(w,'MKSign', (notice==='expiration-block'?'Java has recorded an expiration block.':'Java runtime catalog has not been initialized.')+' Open the bundled Java Control Panel before using applets? MKSign will close and restart afterward. If no deployment.properties exists, MKSign will create the initial bundled-Java catalog before opening the panel. Native settings can affect other Java applications for this user. Native security decisions are not overridden.')){action('javaControlPanel',function(err){if(err)alert(err.message);},true);return;}var p=prefs();var id=p.rememberSite&&p.lastProfileId?p.lastProfileId:p.defaultProfileId;if(id)host.activateProfile(id);}w.setTimeout(chooseStartup,250);}
  if(exitProbe==='B'||exitProbe==='C')exitReport('initialized');
 }
 function schedule(w){

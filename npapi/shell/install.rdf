@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <RDF xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:em="http://www.mozilla.org/2004/em-rdf#">
  <Description about="urn:mozilla:install-manifest">
-  <em:id>app-shell@mksign.local</em:id><em:name>MKSign Application Shell</em:name><em:version>1.0.0rc18</em:version><em:type>2</em:type><em:bootstrap>true</em:bootstrap><em:unpack>false</em:unpack>
+  <em:id>app-shell@mksign.local</em:id><em:name>MKSign Application Shell</em:name><em:version>1.0.0rc19</em:version><em:type>2</em:type><em:bootstrap>true</em:bootstrap><em:unpack>false</em:unpack>
   <em:targetApplication><Description><em:id>{8de7fcbb-c55c-4fbe-bfc5-fc555c87dbc4}</em:id><em:minVersion>35.0.3</em:minVersion><em:maxVersion>35.0.*</em:maxVersion></Description></em:targetApplication>
  </Description>
 </RDF>
