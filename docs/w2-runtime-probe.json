@@ -1,0 +1,26 @@
+{
+  "row": "W2",
+  "status": "STATIC_PASS",
+  "java_release_version": "1.8.0_291",
+  "files": {
+    "java": {
+      "format": "PE",
+      "architecture": "x86",
+      "sha256": "52460cd797fa6b42166cb25b9cc3451ccac8fe1cdedd2e7414f92fc775177f06"
+    },
+    "plugin": {
+      "format": "PE",
+      "architecture": "x86",
+      "sha256": "a4875991ce12ef3bc0b707b56d9f4a097736c2fb23ac28cb1a50921185270761"
+    },
+    "browser": {
+      "format": "PE",
+      "architecture": "x86",
+      "sha256": "a72e6046b3581b1711d758be777eb5b11c604b2dc64f64891e593cd739973294"
+    }
+  },
+  "plugin_discovery": "UNTESTED",
+  "applet_roundtrip": "UNTESTED",
+  "portal_acceptance": "UNTESTED",
+  "provenance": "CALLER_MUST_VERIFY"
+}

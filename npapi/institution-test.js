@@ -1,0 +1,38 @@
+const assert = require('assert');
+const fs = require('fs');
+const vm = require('vm');
+const elements = {};
+const attrs = {};
+let loads = 0;
+let calls = 0;
+function el(id) { return elements[id] ||= {}; }
+const picker = el('institution-picker');
+picker.value = 'ujp-etax';
+picker.selectedIndex = 0;
+picker.options = [{ textContent: 'https://etax-fl.ujp.gov.mk/' }];
+const frame = el('institution-session');
+frame.hasAttribute = name => name in attrs;
+frame.setAttribute = (name, value) => attrs[name] = value;
+frame.getAttribute = name => attrs[name];
+frame.removeAttribute = name => delete attrs[name];
+Object.defineProperty(frame, 'src', {set(url) { loads++; attrs.src = url; }});
+frame.contentWindow = { history: { back() { calls++; }, forward() { calls++; } }, location: { reload() { calls++; } }};
+function Request() { this.status = 204; }
+Request.prototype.open = Request.prototype.setRequestHeader = function () {};
+Request.prototype.send = function () { this.onload(); };
+vm.runInNewContext(fs.readFileSync('assets/institution.js','utf8'),{document:{getElementById:el,documentElement:{lang:'mk'}},XMLHttpRequest:Request,encodeURIComponent});
+el('open-institution').onclick();
+assert.equal(loads,1);
+assert.equal(el('application').hidden,true);
+el('switch-mode').onclick();
+assert.equal(el('institution-browser').hidden,true);
+el('switch-mode').onclick();
+assert.equal(el('institution-browser').hidden,false);
+el('open-institution').onclick();
+assert.equal(loads,1);
+for(const action of ['back','forward','reload']) el('institution-'+action).onclick();
+assert.equal(calls,3);
+el('institution-close').onclick();
+assert.equal(frame.hasAttribute('src'),false);
+assert.equal(el('application').hidden,false);
+console.log('PASS local open, switch without reload, browser controls and explicit close');

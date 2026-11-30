@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="mksign-settings.css" type="text/css"?>
+<dialog xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        id="mksign-settings-dialog" title="MKSign" buttons="accept" width="760" height="700"
+        onload="MKSignSettings.init(window.arguments[0]);" ondialogaccept="return MKSignSettings.close();">
+  <script type="application/javascript" src="settings.js"/>
+  <vbox flex="1" class="settings-wrap">
+    <label id="settings-title" class="settings-title" value="MKSign Settings"/>
+    <label id="settings-subtitle" class="settings-subtitle" value="Manage your private compatibility runtime."/>
+    <tabbox flex="1">
+      <tabs>
+        <tab id="tab-general" label="General"/><tab id="tab-sites" label="Websites"/>
+        <tab id="tab-java" label="Java"/><tab id="tab-token" label="Middleware"/>
+        <tab id="tab-help" label="Troubleshooter"/><tab id="tab-about" label="About"/>
+      </tabs>
+      <tabpanels flex="1">
+        <tabpanel orient="vertical">
+          <label id="label-language" value="Language"/><menulist id="language" oncommand="MKSignSettings.changed();"><menupopup><menuitem label="Македонски" value="mk"/><menuitem label="English" value="en"/></menupopup></menulist>
+          <label id="label-mode" value="Startup mode"/><menulist id="startup-mode" oncommand="MKSignSettings.changed();"><menupopup><menuitem id="mode-app" label="Application mode" value="application"/><menuitem id="mode-browser" label="Browser mode" value="browser"/></menupopup></menulist>
+          <label id="label-site" value="Default website"/><menulist id="default-site" oncommand="MKSignSettings.changed();"><menupopup id="site-menu"/></menulist>
+          <checkbox id="full-browsing" label="Enable full browsing" oncommand="MKSignSettings.scopeChanged();"/>
+          <label id="label-scope" value="Startup navigation scope"/><menulist id="default-scope" oncommand="MKSignSettings.changed();"><menupopup><menuitem id="scope-default" label="Default / configured websites" value="default"/><menuitem id="scope-full" label="Full browsing" value="full"/></menupopup></menulist>
+          <checkbox id="remember-site" label="Remember selected website" oncommand="MKSignSettings.changed();"/>
+          <hbox><button id="save" label="Save preferences" oncommand="MKSignSettings.save();"/><button id="restore" label="Restore defaults" oncommand="MKSignSettings.restore();"/></hbox>
+        </tabpanel>
+        <tabpanel id="sites-panel" orient="vertical">
+          <description id="sites-note"/>
+          <label id="sites-list-label" value="Saved websites" control="sites-list"/>
+          <html:select id="sites-list" size="5" aria-labelledby="sites-list-label" onchange="MKSignSettings.selectSite();"/>
+          <hbox><button id="site-new" label="New website" oncommand="MKSignSettings.newSite();"/></hbox>
+          <label id="site-name-label" value="Name"/><textbox id="site-name"/>
+          <label id="site-url-label" value="HTTP / HTTPS URL"/><textbox id="site-url" oninput="MKSignSettings.siteURLChanged();"/>
+          <checkbox id="site-enabled" label="Enabled" checked="true"/>
+          <checkbox id="site-java" label="Use bundled Java (HTTPS; restart required)"/>
+          <checkbox id="site-java-exception" label="Allow native Java exception-site entry (legacy applet; optional)"/>
+          <hbox><button id="site-add" label="Add" oncommand="MKSignSettings.editSite('add');"/><button id="site-edit" label="Update" oncommand="MKSignSettings.editSite('edit');"/><button id="site-delete" label="Delete" oncommand="MKSignSettings.editSite('delete');"/><button id="site-up" label="Up" oncommand="MKSignSettings.editSite('up');"/><button id="site-down" label="Down" oncommand="MKSignSettings.editSite('down');"/></hbox>
+          <button id="site-reset" label="Restore website defaults" oncommand="MKSignSettings.resetSites();"/>
+          <button id="site-save" label="Save websites" oncommand="MKSignSettings.save();"/></tabpanel>
+        <tabpanel orient="vertical"><description id="java-info"/><checkbox id="legacy-java-compat" label="Legacy Java expiration compatibility (test only; restart required)"/><button id="legacy-java-save" label="Save Java preference" oncommand="MKSignSettings.saveLegacyJava();"/><button id="check-runtime" label="Check runtime integrity" oncommand="MKSignSettings.action('checkRuntime');"/><button id="java-control-panel" label="Open Java Control Panel" oncommand="MKSignSettings.action('javaControlPanel');"/><button id="java-start" label="Test Java startup" oncommand="MKSignSettings.action('javaStartup');"/><button id="java-test" label="Run Java and LiveConnect test" oncommand="MKSignSettings.action('runFixture');"/><button id="java-repair" label="Repair / reinitialize" oncommand="MKSignSettings.action('repairRuntime');"/></tabpanel>
+        <tabpanel orient="vertical"><description id="token-info"/><button id="token-check" label="Check installed middleware and readers" oncommand="MKSignSettings.action('checkMiddleware');"/></tabpanel>
+        <tabpanel orient="vertical"><description id="help-note"/><button id="connectivity" label="Check institution connectivity" oncommand="MKSignSettings.action('checkConnectivity');"/><button id="recover" label="Recover interrupted session" oncommand="MKSignSettings.action('recoverSession');"/><button id="logs" label="View application log" oncommand="MKSignSettings.action('openLogs');"/>
+          <button id="capture" label="Capture diagnostic report" oncommand="MKSignSettings.action('captureReport');"/>
+          <hbox><button id="save-report" label="Save As" oncommand="MKSignSettings.action('saveReport');"/><button id="open-report" label="Open Folder" oncommand="MKSignSettings.action('openDiagnosticFolder');"/><button id="copy-summary" label="Copy Summary" oncommand="MKSignSettings.action('copySummary');"/></hbox></tabpanel>
+        <tabpanel orient="vertical"><description id="about-info"/></tabpanel>
+      </tabpanels>
+    </tabbox>
+    <description id="settings-status" class="settings-status" aria-live="polite"/>
+  </vbox>
+</dialog>

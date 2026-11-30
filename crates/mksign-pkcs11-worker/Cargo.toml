@@ -1,0 +1,16 @@
+[package]
+name = "mksign-pkcs11-worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+cryptoki.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+sha2.workspace = true
+openssl.workspace = true
+tempfile.workspace = true
+mksign-runtime = { path = "../mksign-runtime" }

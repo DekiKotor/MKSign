@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "telekom-mk",
+  "revision": 1,
+  "status": "candidate",
+  "name": "Makedonski Telekom",
+  "trust_anchors": [],
+  "certificate_policies": [],
+  "evidence": [
+    "P0-OFFICIAL-LINKS"
+  ],
+  "blocker": "issuer-trust-and-hardware-unverified"
+}

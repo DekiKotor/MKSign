@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "revision", "scope", "architecture", "bytes", "sha256", "expires_unix"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"const": "synthetic-component"},
+    "revision": {"type": "integer", "minimum": 1},
+    "scope": {"const": "synthetic-only"},
+    "architecture": {"const": "any"},
+    "bytes": {"type": "integer", "minimum": 1, "maximum": 65536},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "expires_unix": {"type": "integer", "minimum": 1}
+  }
+}

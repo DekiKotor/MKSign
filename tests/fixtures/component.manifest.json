@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "synthetic-component",
+  "revision": 1,
+  "scope": "synthetic-only",
+  "architecture": "any",
+  "bytes": 173,
+  "sha256": "2c33981bf65cf05463dcff4f896a2616fdc60e1cc7663be5c15e39ebf5440e08",
+  "expires_unix": 2082758400
+}

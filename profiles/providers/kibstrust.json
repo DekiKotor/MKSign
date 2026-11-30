@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "kibstrust",
+  "revision": 1,
+  "status": "candidate",
+  "name": "KIBSTrust",
+  "trust_anchors": [],
+  "certificate_policies": [],
+  "evidence": [
+    "P0-OFFICIAL-LINKS"
+  ],
+  "blocker": "issuer-trust-and-hardware-unverified"
+}

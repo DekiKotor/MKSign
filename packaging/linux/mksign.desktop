@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=MKSign
+Comment=UJP signing compatibility preview
+Comment[mk]=Техничка проверка за потпишување во УЈП
+Exec=mksign-gui
+Icon=mksign
+Type=Application
+Terminal=false
+Categories=Office;Utility;

@@ -1,0 +1,219 @@
+{
+  "authenticode": {
+    "IDPrimePKCS11.dll": {
+      "exit_code": 1,
+      "result": "VERIFICATION_FAILED",
+      "subjects": [
+        "/jurisdictionC=US/jurisdictionST=Delaware/businessCategory=Private Organization/serialNumber=2177038/C=US/ST=Texas/L=Austin/O=Thales DIS CPL USA, Inc./OU=Security Team/CN=Thales DIS CPL USA, Inc.",
+        "/C=US/ST=New Jersey/L=Jersey City/O=The USERTRUST Network/CN=USERTrust RSA Certification Authority",
+        "/C=GB/O=Sectigo Limited/CN=Sectigo Public Time Stamping Root R46",
+        "/C=GB/O=Sectigo Limited/CN=Sectigo Public Time Stamping CA R36",
+        "/C=GB/ST=Manchester/O=Sectigo Limited/CN=Sectigo Public Time Stamping Signer R35",
+        "/C=US/ST=New Jersey/L=Jersey City/O=The USERTRUST Network/CN=USERTrust RSA Certification Authority",
+        "/C=GB/O=Sectigo Limited/CN=Sectigo Public Time Stamping Root R46",
+        "/C=GB/O=Sectigo Limited/CN=Sectigo Public Time Stamping CA R36",
+        "/C=GB/ST=Manchester/O=Sectigo Limited/CN=Sectigo Public Time Stamping Signer R35",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Trusted Root G4",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "/jurisdictionC=US/jurisdictionST=Delaware/businessCategory=Private Organization/serialNumber=2177038/C=US/ST=Texas/L=Austin/O=Thales DIS CPL USA, Inc./OU=Security Team/CN=Thales DIS CPL USA, Inc.",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows Software Compatibility Publisher",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Time-Stamp PCA 2010",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/OU=Microsoft Ireland Operations Limited/OU=nShield TSS ESN:4C1A-05E0-D947/CN=Microsoft Time-Stamp Service",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Time-Stamp PCA 2010",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows Third Party Component CA 2013",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows Software Compatibility Publisher",
+        "/C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows Third Party Component CA 2013"
+      ]
+    },
+    "installers/IDGo800_PKCS11_Library_x64.msi": {
+      "exit_code": 1,
+      "result": "VERIFICATION_FAILED",
+      "subjects": [
+        "/C=MK/ST=Macedonia/L=Skopje/O=KIBS AD, Skopje/OU=Direkcija za Razvoj/CN=KIBS AD, Skopje",
+        "/C=US/O=Symantec Corporation/OU=Symantec Trust Network/CN=Symantec SHA256 TimeStamping CA",
+        "/C=US/O=Symantec Corporation/OU=Symantec Trust Network/CN=Symantec SHA256 TimeStamping CA",
+        "/C=US/O=Symantec Corporation/OU=Symantec Trust Network/CN=Symantec SHA256 TimeStamping Signer - G2",
+        "/C=US/O=Symantec Corporation/OU=Symantec Trust Network/CN=Symantec Class 3 SHA256 Code Signing CA",
+        "/C=MK/ST=Macedonia/L=Skopje/O=KIBS AD, Skopje/OU=Direkcija za Razvoj/CN=KIBS AD, Skopje",
+        "/C=US/O=Symantec Corporation/OU=Symantec Trust Network/CN=Symantec Class 3 SHA256 Code Signing CA"
+      ]
+    },
+    "installers/KIBSTrust-SAC-x64-10_9-R1.msi": {
+      "exit_code": 1,
+      "result": "VERIFICATION_FAILED",
+      "subjects": [
+        "/C=MK/ST=Centar/O=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje/CN=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Trusted Root G4",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA",
+        "/C=US/O=DigiCert/CN=DigiCert Timestamp 2024",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Trusted Root G4",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA",
+        "/C=US/O=DigiCert/CN=DigiCert Timestamp 2024",
+        "/C=MK/ST=Centar/O=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje/CN=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Trusted Root G4",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Trusted G4 RSA4096 SHA256 TimeStamping CA",
+        "/C=US/O=DigiCert/CN=DigiCert Timestamp 2024",
+        "/C=MK/ST=Centar/O=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje/CN=KLIRINShKA KUKjA KLIRINShKI INTERBANKARSKI SISTEMI AD Skopje"
+      ]
+    },
+    "installers/jre-8u291-windows-i586.exe": {
+      "exit_code": 1,
+      "result": "VERIFICATION_FAILED",
+      "subjects": [
+        "/C=US/ST=California/L=Redwood City/O=Oracle America, Inc./OU=Software Engineering/CN=Oracle America, Inc./emailAddress=pkiadm_us@oracle.com",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Timestamping CA",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Timestamp 2021",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Timestamping CA",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Timestamp 2021",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Code Signing CA",
+        "/C=US/ST=California/L=Redwood City/O=Oracle America, Inc./OU=Software Engineering/CN=Oracle America, Inc./emailAddress=pkiadm_us@oracle.com"
+      ]
+    },
+    "installers/jre-8u291-windows-x64.exe": {
+      "exit_code": 1,
+      "result": "VERIFICATION_FAILED",
+      "subjects": [
+        "/C=US/ST=California/L=Redwood City/O=Oracle America, Inc./OU=Software Engineering/CN=Oracle America, Inc./emailAddress=pkiadm_us@oracle.com",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Timestamping CA",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Timestamp 2021",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Timestamping CA",
+        "/C=US/O=DigiCert, Inc./CN=DigiCert Timestamp 2021",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert Assured ID Root CA",
+        "/C=US/O=DigiCert Inc/OU=www.digicert.com/CN=DigiCert SHA2 Assured ID Code Signing CA",
+        "/C=US/ST=California/L=Redwood City/O=Oracle America, Inc./OU=Software Engineering/CN=Oracle America, Inc./emailAddress=pkiadm_us@oracle.com"
+      ]
+    },
+    "wrapper": {
+      "exit_code": 1,
+      "result": "NO_SIGNATURE",
+      "subjects": []
+    }
+  },
+  "differing_shared_members": [
+    "Setup-UJP.ps1",
+    "IE-UJP.vbs"
+  ],
+  "execution": "STATIC_ONLY",
+  "forwarding_dll": {
+    "format": "pei-i386",
+    "forwarder_count": 74,
+    "import_modules": [],
+    "sample_forwarded_functions": [
+      "eToken.C_CancelFunction_IDPrime",
+      "eToken.C_CloseAllSessions_IDPrime",
+      "eToken.C_CloseSession_IDPrime",
+      "eToken.C_CopyObject_IDPrime",
+      "eToken.C_CreateObject_IDPrime"
+    ],
+    "target_modules": [
+      "eToken"
+    ]
+  },
+  "java8u291_x86": {
+    "derived_archive_sha256": "6aa8db9fabe0178f5efb03f210e28e7d4605bff704aec56fa2f46933c7d16ef1",
+    "installer_pe_build": "1.8.0_291-b10",
+    "java_version": "1.8.0_291",
+    "members": {
+      "bin/java.exe": {
+        "format": "pei-i386",
+        "imports": [
+          "ADVAPI32.dll",
+          "COMCTL32.dll",
+          "KERNEL32.dll",
+          "USER32.dll"
+        ],
+        "sha256": "52460cd797fa6b42166cb25b9cc3451ccac8fe1cdedd2e7414f92fc775177f06"
+      },
+      "bin/plugin2/npjp2.dll": {
+        "format": "pei-i386",
+        "imports": [
+          "GDI32.dll",
+          "KERNEL32.dll",
+          "MSVCP140.dll",
+          "OLEAUT32.dll",
+          "USER32.dll",
+          "VCRUNTIME140.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-multibyte-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "ole32.dll"
+        ],
+        "sha256": "a4875991ce12ef3bc0b707b56d9f4a097736c2fb23ac28cb1a50921185270761"
+      }
+    },
+    "plugin_discovery": "UNTESTED",
+    "status": "STATIC_PASS"
+  },
+  "msi_file_tables": {
+    "installers/IDGo800_PKCS11_Library_x64.msi": {
+      "file_count": 3,
+      "relevant_files": [
+        "Gemalto.PKCS11.ini",
+        "IDPrimePKCS11.dll",
+        "IDPrimePKCS1164.dll"
+      ],
+      "status": "FILE_TABLE_READ"
+    },
+    "installers/KIBSTrust-SAC-x64-10_9-R1.msi": {
+      "file_count": 206,
+      "relevant_files": [
+        "ClassicClientPKCS11.dll",
+        "ClassicClientPKCS1164.dll",
+        "IDPrimePKCS11.dll",
+        "IDPrimePKCS1164.dll",
+        "IDPrimePivTokenEngine.dll",
+        "IDPrimeSISTokenEngine.dll",
+        "IDPrimeTokenEngine.dll",
+        "SafeNet.Minidriver.IDPrime.cat",
+        "SafeNet.Minidriver.IDPrime.inf",
+        "eTPKCS11.dll",
+        "eTPKCS15.dll",
+        "eToken.dll",
+        "eTokenHID.dll",
+        "eTokenMD.dll",
+        "eTokenMD_x64.dll",
+        "gclib.dll"
+      ],
+      "status": "FILE_TABLE_READ"
+    }
+  },
+  "nsis_member_sha256": {
+    "IDPrimePKCS11.dll": "01d3b6387eed114deb223f74f056c6c528e90d3620bdacbb5242b6ae425579cf",
+    "IE-UJP.vbs": "96b062c727821bf5788a16a30d7af169691dae7603cdeefcce0360d476161614",
+    "Setup-UJP.ps1": "bd0f6f42ae6f13585cd28873190d70f0365e13b3ca55b3d49358eab03436d047",
+    "certs/KIBSTrustIssuingQsealCAG3.crt": "730e57a17538665cf1060bb509e465ce7665785aaabc36f2fcfee0f4f49b0855",
+    "certs/KIBSTrustIssuingQsigCAG3.crt": "7c3d36861c9a36c4ab2c131840e7d0e7f8ef7660c60b04dfec180beb3ca4839d",
+    "certs/rootg2.crt": "cf43bb8bbda7d9c8e373fbcd15a32fe9ed66d555b80efc4c247e43ea58b54245",
+    "installers/IDGo800_PKCS11_Library_x64.msi": "ad2c6efd0d6549b8f2de6b6827cd0a7991323a79bce7d8e64088dd8f985a2814",
+    "installers/KIBSTrust-SAC-x64-10_9-R1.msi": "9f985db555564f9e6c6806b366c825a238b3a9caf782b6605eb02d53d6e7b6b7",
+    "installers/jre-8u291-windows-i586.exe": "f3a7f2eac531fd9e783ac8f956f677a9efc8d540c29bc2a2fa323cc2ed13b4f8",
+    "installers/jre-8u291-windows-x64.exe": "c883e1b36fc6ff815de3124377cc9409c97462060e080a7198e7f28cfce91cca"
+  },
+  "reference_hashes": {
+    "nsis": "1873d4daf6e6e0d16a5680dafd8c0c99f5d58e3762b336bf4c77e5382a42dd62",
+    "zip": "3c6b543ba2752d4c42d71d373edc074466fcf27536ebbcc2490a62e0b841a5c9"
+  },
+  "zip_member_sha256": {
+    "IDPrimePKCS11.dll": "01d3b6387eed114deb223f74f056c6c528e90d3620bdacbb5242b6ae425579cf",
+    "IE-UJP.vbs": "9babce30ec81ab6f7054b52ef2c4240c7a52525e37c361f3cf8c3af858f1a6b9",
+    "Setup-UJP.ps1": "badfac9d014ca8df19ff5a27656795e1c0740046f2affaadf7103b2c9acbb10c",
+    "certs/KIBSTrustIssuingQsealCAG3.crt": "730e57a17538665cf1060bb509e465ce7665785aaabc36f2fcfee0f4f49b0855",
+    "certs/KIBSTrustIssuingQsigCAG3.crt": "7c3d36861c9a36c4ab2c131840e7d0e7f8ef7660c60b04dfec180beb3ca4839d",
+    "certs/rootg2.crt": "cf43bb8bbda7d9c8e373fbcd15a32fe9ed66d555b80efc4c247e43ea58b54245",
+    "installers/IDGo800_PKCS11_Library_x64.msi": "ad2c6efd0d6549b8f2de6b6827cd0a7991323a79bce7d8e64088dd8f985a2814",
+    "installers/KIBSTrust-SAC-x64-10_9-R1.msi": "9f985db555564f9e6c6806b366c825a238b3a9caf782b6605eb02d53d6e7b6b7",
+    "installers/jre-8u291-windows-i586.exe": "f3a7f2eac531fd9e783ac8f956f677a9efc8d540c29bc2a2fa323cc2ed13b4f8"
+  }
+}

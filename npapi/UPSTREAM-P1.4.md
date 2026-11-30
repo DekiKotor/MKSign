@@ -1,0 +1,3 @@
+# MKSign NPAPI P1.4
+Preserves P1.3 browser/Java payload and UJP adapter exactly. Explicit browser keystore preference in private Java deployment for portal sessions. Optional `-diagnostics` enables local Java console, trace level all, logging and lifecycle exceptions from startup. Off by default. No changes to host trust, Java security levels, middleware, or vendor binaries. Traces may contain sensitive data; review and redact locally before sharing. Native Windows test pending.
+Reproduce: python3 rewrap.py --old /path/to/MKSign-NPAPI-P1.3.exe --stub stubs/windows-386.exe --out /path/to/MKSign-NPAPI-P1.4.exe --payload-sha256 b8e069d8a3b1fa7183a7dbeebe047b160398775627844c0852a29c7a300349b2

@@ -1,0 +1,10 @@
+[package]
+name = "mksign-adapters"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+mksign-core = { path = "../mksign-core" }

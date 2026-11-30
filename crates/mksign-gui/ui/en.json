@@ -1,0 +1,18 @@
+{
+  "subtitle": "UJP signing compatibility preview",
+  "portals": "Institutions",
+  "credentials": "Credentials and diagnostics",
+  "blocked": "Signing blocked · Portal acceptance untested",
+  "portal_reason": "A verified UJP workflow and runtime isolation are required before signing can start.",
+  "probe": "Refresh readers",
+  "test": "Run local PKCS#12 self-test",
+  "probing": "Checking the smart-card service…",
+  "no_readers": "No smart-card readers detected.",
+  "readers": "{readers} readers · {cards} cards present",
+  "unavailable": "Smart-card access unavailable",
+  "issuer": "KIBSTrust and Makedonski Telekom · Physical token compatibility untested",
+  "test_ready": "The self-test generates its own certificate. It does not use your token or files.",
+  "test_running": "Testing a generated PKCS#12 credential…",
+  "test_pass": "Local PKCS#12 signature verified. Portal acceptance untested.",
+  "test_failed": "Local PKCS#12 signature verification failed."
+}

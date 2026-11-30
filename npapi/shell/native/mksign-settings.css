@@ -1,0 +1,13 @@
+.settings-wrap { padding: 14px; }
+.settings-title { font-size: 21px; font-weight: bold; margin: 0 0 4px; }
+.settings-subtitle { color: GrayText; margin-bottom: 14px; }
+.settings-wrap tabpanel { padding: 14px; }
+.settings-wrap tabpanel > label { margin: 9px 0 3px; font-weight: bold; }
+.settings-wrap tabpanel > button { margin: 6px 0; }
+.settings-wrap tabpanel > description { white-space: pre-wrap; margin-bottom: 10px; }
+.settings-status { min-height: 25px; white-space: pre-wrap; }
+
+/* Keep saved sites visible even if the native XUL tab panel shrinks. */
+#sites-panel { overflow-y: auto; min-height: 0; }
+#sites-list { display: block; -moz-box-flex: 0; width: 100%; max-width: 100%; box-sizing: border-box; height: 124px; min-height: 124px; margin: 0 0 4px; font: inherit; }
+#sites-list option { padding: 3px 4px; }

@@ -1,0 +1,35 @@
+/* Load only in trusted browser chrome, never in institution documents. */
+#mksign-native-toolbar {
+  -moz-appearance: none !important;
+  background: #172a43 !important;
+  color: #f6f8fc !important;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  border-bottom: 1px solid #304961;
+}
+#mksign-native-toolbar .mksign-brand {
+  font-size: 17px; font-weight: 700; color: #fff; margin: 0 13px 0 2px;
+}
+#mksign-native-toolbar .mksign-app-controls { min-width: 0; }
+#mksign-native-toolbar[data-mode="browser"] .mksign-app-controls { visibility: collapse !important; }
+#mksign-native-toolbar .mksign-control,
+#mksign-native-toolbar .mksign-site-link {
+  -moz-appearance: none !important;
+  color: #e9f1fa !important;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 5px 7px;
+  margin: 0 2px;
+  cursor: pointer;
+  font-size: 12px;
+  min-height: 28px;
+}
+#mksign-native-toolbar .mksign-site-link { color: #b4d8ff !important; text-decoration: underline; }
+#mksign-native-toolbar .mksign-site-link[data-active="true"] { background: #294563; color: white !important; font-weight: bold; }
+#mksign-native-toolbar .mksign-control:hover,
+#mksign-native-toolbar .mksign-site-link:hover { background: #304b68; }
+#mksign-native-toolbar .mksign-mode { border-color: #58728d; background: #294563; }
+#mksign-native-toolbar .mksign-nav { font-size: 17px; padding: 2px 7px; }
+#mksign-native-toolbar toolbarbutton:focus { outline: 2px solid #a6d0ff; }

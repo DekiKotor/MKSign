@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "status",
+    "name_en",
+    "name_mk",
+    "entry_url",
+    "ui_origins",
+    "dependency_origins",
+    "platforms",
+    "backend_candidates",
+    "credential_candidates",
+    "signature_format",
+    "applet_signer_fingerprints",
+    "evidence",
+    "blocker"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "const": "candidate"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "blocker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_en": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name_mk": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "ui_origins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^https://[a-z0-9.-]+$"
+      },
+      "uniqueItems": true
+    },
+    "dependency_origins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https://[a-z0-9.-]+$"
+      },
+      "uniqueItems": true
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "windows-x86_64",
+          "linux-x86_64"
+        ]
+      }
+    },
+    "backend_candidates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "official-modern",
+          "native-adapter",
+          "java-worker",
+          "windows-npapi",
+          "linux-npapi"
+        ]
+      }
+    },
+    "credential_candidates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "pkcs11",
+          "pkcs12"
+        ]
+      }
+    },
+    "signature_format": {
+      "type": "null"
+    },
+    "applet_signer_fingerprints": {
+      "type": "array",
+      "maxItems": 0
+    }
+  }
+}
