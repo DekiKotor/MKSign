@@ -2,29 +2,12 @@ package main
 
 import (
 	"bytes"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
-func TestBootstrapConsent(t *testing.T) {
-	for _, s := range []string{"INITIALIZE\n", "no\n", ""} {
-		var out bytes.Buffer
-		e := bootstrapConsent(strings.NewReader(s), &out, time.Second)
-		if (e == nil) != (s == "INITIALIZE\n") || !strings.Contains(out.String(), "persist per-user") {
-			t.Fatalf("%q: %v", s, e)
-		}
-	}
-	r, w := io.Pipe()
-	defer w.Close()
-	defer r.Close()
-	if e := bootstrapConsent(r, io.Discard, time.Millisecond); e == nil {
-		t.Fatal("no timeout")
-	}
-}
 func TestBootstrapCatalogAndMarker(t *testing.T) {
 	dir := t.TempDir()
 	javaw := filepath.Join(dir, "with space", "bin", "javaw.exe")
@@ -69,11 +52,43 @@ func TestBootstrapOrdering(t *testing.T) {
 	}
 	s := string(b)
 	last := -1
-	for _, line := range []string{"lf, e := os.OpenFile", "if e = verify(z, cache)", "cleanup, e := privateDeployment", "if boot {\n\t\tif e = preflight()", "guidedBootstrap(jre, env)", "job, e = startWindowsFixture(cmd)", "if !ping || !bridge || !pluginOK || !jvmOK", "recordBootstrap(root, hash)", "log.Print(\"FIXTURE_PASS\")"} {
+	for _, line := range []string{"lf, e := os.OpenFile", "if e = verify(z, cache)", "cleanup, e := privateDeployment", "if boot {\n\t\tif e = preflight()", "guidedBootstrap(jre, env, guiConfirmed)", "job, e = startWindowsFixture(cmd)", "if !ping || !bridge || !pluginOK || !jvmOK", "recordBootstrap(root, hash)", "log.Print(\"FIXTURE_PASS\")"} {
 		i := strings.Index(s, line)
 		if i <= last {
 			t.Fatalf("out of order: %q", line)
 		}
 		last = i
+	}
+}
+
+func TestLocalJavaFixtureRecorded(t *testing.T) {
+	dir := t.TempDir()
+	marker := filepath.Join(dir, "fixture-p12.pass")
+	if localJavaFixtureRecorded(dir) {
+		t.Fatal("fresh account marked initialized")
+	}
+	if err := recordBootstrap(dir, bootstrapPayload); err != nil {
+		t.Fatal(err)
+	}
+	if localJavaFixtureRecorded(dir) {
+		t.Fatal("bootstrap without fixture accepted")
+	}
+	if err := os.WriteFile(marker, []byte("wrong\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if localJavaFixtureRecorded(dir) {
+		t.Fatal("wrong payload accepted")
+	}
+	if err := os.WriteFile(marker, []byte(bootstrapPayload+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if !localJavaFixtureRecorded(dir) {
+		t.Fatal("verified marker not recognized")
+	}
+	if err := os.Remove(marker); err != nil {
+		t.Fatal(err)
+	}
+	if localJavaFixtureRecorded(dir) {
+		t.Fatal("missing pass marker accepted")
 	}
 }

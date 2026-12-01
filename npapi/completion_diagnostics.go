@@ -22,7 +22,7 @@ import (
 
 var diagnosticEvent = regexp.MustCompile(`^(?:\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} )?([A-Z][A-Z0-9_]{2,80})(?:[ =]|$)`)
 var reportEvents = map[string]bool{
-	"JAVA_ACCEPTANCE_CONFLICT": true, "JAVA_ACCEPTANCE_ABORT": true, "JAVA_ACCEPTANCE_ELEVATED_UNISOLATED": true, "JAVA_ACCEPTANCE_NOT_ELEVATED": true, "JAVA_ACCEPTANCE_PRIVILEGE_UNKNOWN": true, "SESSION_START": true, "SESSION_END": true, "SESSION_FAILED": true, "LOG_ROLLED": true, "PACKAGE": true, "PAGE_AUTOCONFIG_STAGED": true, "PAGE_ATTESTATION_ACCEPTED": true, "PAGE_ATTESTATION_REJECTED": true, "PAGE_TUNNEL_ENABLED": true, "PAGE_TUNNEL_CLOSED": true, "PAGE_BROWSER_STARTED": true, "PAGE_BROWSER_EXIT": true, "PAGE_SESSION_COMPLETE": true, "PAGE_SESSION_READY": true, "PAGE_SESSION_CANCEL_REASON": true, "PAGE_SESSION_CLEANUP": true, "PAGE_BROWSER_DIAGNOSTICS": true, "PAGE_PRIVATE_CRASH_DIR": true, "PAGE_CONNECT_DENIED": true, "PAGE_CONNECT_REQUEST": true, "PAGE_CONNECT_ESTABLISHED": true, "PAGE_CONNECT_SUMMARY": true, "PAGE_TLS_ERROR": true, "PAGE_DOCUMENT_ERROR": true, "PAGE_HTTP_STATUS": true, "PAGE_NAVIGATION_FAILED": true, "JAVA_NATIVE_REGISTRY_PREPARED": true, "JAVA_NATIVE_REGISTRY_RESTORED": true, "JAVA_NATIVE_REGISTRY_RESTORE_FAILED": true, "JAVA_ACCEPTANCE_PRIVATE_JRE_STAGED": true, "JAVA_ACCEPTANCE_BROWSER_POLICY_LOCKED": true, "JAVA_PREFLIGHT": true, "PROCESS_EVIDENCE": true, "FIXTURE_GATE": true, "FIXTURE_PASS": true, "FIXTURE_TIMEOUT_CLEANUP": true, "BROWSER_EXIT": true, "DIAGNOSTIC_RUNTIME_PASS": true, "DIAGNOSTIC_RUNTIME_FAIL": true, "DIAGNOSTIC_JAVA_START_PASS": true, "DIAGNOSTIC_JAVA_START_FAIL": true, "DIAGNOSTIC_EXPORT": true, "GENERAL_BROWSER_STARTED": true, "GENERAL_BROWSER_FOCUSED": true, "GENERAL_BROWSER_DOCUMENT_STOP": true, "GENERAL_BROWSER_DOCUMENT_ERROR": true, "GENERAL_BROWSER_HTTP_STATUS": true, "GENERAL_BROWSER_FOCUS_REQUESTED": true, "GENERAL_BROWSER_EXIT": true, "GENERAL_BROWSER_PLUGIN_DISABLED_VERIFIED": true, "FULL_BROWSING_ONLY_START": true, "FULL_BROWSING_ONLY_END": true, "FULL_BROWSING_FALLBACK_SELECTED": true, "RUN_FAILURE": true, "JAVA_NATIVE_REGISTRY_RECOVERY_OK": true, "JAVA_NATIVE_REGISTRY_RECOVERY_FAILED": true,
+	"PAGE_SESSION_STORAGE_RECOVERED": true, "PAGE_SESSION_STORAGE_CLEANUP_FAILED": true, "FIXTURE_STORAGE_BENCHMARK_WARNING": true, "FIXTURE_RESOURCE_GATE_FAILED": true, "FIXTURE_RUNTIME_GATE_FAILED": true, "CATALOG_AGENT_FAILURE": true, "FIXTURE_STORAGE_CLEANED": true, "FIXTURE_STORAGE_CLEANUP_FAILED": true, "JAVA_INITIALIZATION_GUI_CONFIRMED": true, "GUI_FIXTURE_PRIVATE_CATALOG_VERIFIED": true, "JAVA_ACCEPTANCE_CONFLICT": true, "JAVA_ACCEPTANCE_ABORT": true, "JAVA_ACCEPTANCE_ELEVATED_UNISOLATED": true, "JAVA_ACCEPTANCE_NOT_ELEVATED": true, "JAVA_ACCEPTANCE_PRIVILEGE_UNKNOWN": true, "SESSION_START": true, "SESSION_END": true, "SESSION_FAILED": true, "LOG_ROLLED": true, "PACKAGE": true, "PAGE_AUTOCONFIG_STAGED": true, "PAGE_ATTESTATION_ACCEPTED": true, "PAGE_ATTESTATION_REJECTED": true, "PAGE_TUNNEL_ENABLED": true, "PAGE_TUNNEL_CLOSED": true, "PAGE_BROWSER_STARTED": true, "PAGE_BROWSER_EXIT": true, "PAGE_SESSION_COMPLETE": true, "PAGE_SESSION_READY": true, "PAGE_SESSION_CANCEL_REASON": true, "PAGE_SESSION_CLEANUP": true, "PAGE_BROWSER_DIAGNOSTICS": true, "PAGE_PRIVATE_CRASH_DIR": true, "PAGE_CONNECT_DENIED": true, "PAGE_CONNECT_REQUEST": true, "PAGE_CONNECT_ESTABLISHED": true, "PAGE_CONNECT_SUMMARY": true, "PAGE_TLS_ERROR": true, "PAGE_DOCUMENT_ERROR": true, "PAGE_HTTP_STATUS": true, "PAGE_NAVIGATION_FAILED": true, "JAVA_NATIVE_REGISTRY_PREPARED": true, "JAVA_NATIVE_REGISTRY_RESTORED": true, "JAVA_NATIVE_REGISTRY_RESTORE_FAILED": true, "JAVA_ACCEPTANCE_PRIVATE_JRE_STAGED": true, "JAVA_ACCEPTANCE_BROWSER_POLICY_LOCKED": true, "JAVA_PREFLIGHT": true, "PROCESS_EVIDENCE": true, "FIXTURE_GATE": true, "FIXTURE_PASS": true, "FIXTURE_TIMEOUT_CLEANUP": true, "BROWSER_EXIT": true, "DIAGNOSTIC_RUNTIME_PASS": true, "DIAGNOSTIC_RUNTIME_FAIL": true, "DIAGNOSTIC_JAVA_START_PASS": true, "DIAGNOSTIC_JAVA_START_FAIL": true, "DIAGNOSTIC_EXPORT": true, "GENERAL_BROWSER_STARTED": true, "GENERAL_BROWSER_FOCUSED": true, "GENERAL_BROWSER_DOCUMENT_STOP": true, "GENERAL_BROWSER_DOCUMENT_ERROR": true, "GENERAL_BROWSER_HTTP_STATUS": true, "GENERAL_BROWSER_FOCUS_REQUESTED": true, "GENERAL_BROWSER_EXIT": true, "GENERAL_BROWSER_PLUGIN_DISABLED_VERIFIED": true, "FULL_BROWSING_ONLY_START": true, "FULL_BROWSING_ONLY_END": true, "FULL_BROWSING_FALLBACK_SELECTED": true, "RUN_FAILURE": true, "JAVA_NATIVE_REGISTRY_RECOVERY_OK": true, "JAVA_NATIVE_REGISTRY_RECOVERY_FAILED": true,
 }
 
 // Export only fixed event identifiers, never arbitrary log messages, paths,
@@ -54,7 +54,7 @@ type reportSnapshot struct {
 	Connectivity      map[string]string
 }
 
-func captureReport(logDir, outDir string, s reportSnapshot) (string, error) {
+func captureReport(sessions []diagnosticSession, outDir string, s reportSnapshot) (string, error) {
 	if e := os.MkdirAll(outDir, 0700); e != nil {
 		return "", e
 	}
@@ -82,28 +82,15 @@ func captureReport(logDir, outDir string, s reportSnapshot) (string, error) {
 		}
 		return json.NewEncoder(w).Encode(v)
 	}
-	entries, e := os.ReadDir(logDir)
-	if e != nil {
-		return "", e
-	}
 	var interrupted int
 	var exported int
-	for i := len(entries) - 1; i >= 0 && exported < 10; i-- {
-		x := entries[i]
-		if !x.Type().IsRegular() || filepath.Ext(x.Name()) != ".log" {
-			continue
-		}
-		r, e := os.Open(filepath.Join(logDir, x.Name()))
-		if e != nil {
-			return "", e
-		}
-		text, ended := safeEventLog(r)
-		r.Close()
-		if !ended && exported > 0 {
+	for i := len(sessions) - 1; i >= 0 && exported < 10; i-- {
+		x := sessions[i]
+		if !x.ended && exported > 0 {
 			interrupted++
 		}
 		exported++
-		if e = put(fmt.Sprintf("logs/session-%02d.txt", exported), text); e != nil {
+		if e = put(fmt.Sprintf("logs/session-%02d.txt", exported), x.text); e != nil {
 			return "", e
 		}
 	}

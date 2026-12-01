@@ -114,7 +114,7 @@ func runLivePageModeWithHealth(root, browser, jre, variant string, javaAcceptanc
 	clean = true
 	defer func() {
 		if clean {
-			if removeErr := os.RemoveAll(dir); removeErr != nil {
+			if removeErr := removeLivePageWorkspace(root, dir); removeErr != nil {
 				log.Printf("PAGE_SESSION_STORAGE_CLEANUP_FAILED %v", removeErr)
 			}
 		}
@@ -273,8 +273,13 @@ func runLivePageModeWithHealth(root, browser, jre, variant string, javaAcceptanc
 </head>
 <body>
 <h2>MKSign</h2>
-<p><strong>Development build &mdash; RC18-dev1</strong></p>
+<p><strong>Development build &mdash; RC20-dev3</strong></p>
 
+<h3>First use / Прва употреба</h3>
+<p><strong>Before using a Java website for the first time on this Windows account, click Initialize Java in the MKSign toolbar.</strong>
+The current session closes and the local Java and LiveConnect test opens. Confirm the action, close the bundled Java Control Panel normally if it opens, respond to recognized native Java prompts, and let the test finish. No console input is needed. MKSign then reopens. Normally this is needed only once; repeat manually if Java stops working. If you already initialized Java, you may skip this step.</p>
+<p><strong>Пред првата употреба на Java веб-страница на оваа Windows сметка, кликнете Иницијализирај Java во лентата на MKSign.</strong>
+Потврдете ја постапката, затворете го Java Control Panel без промени ако се отвори и почекајте да заврши локалниот тест. Не е потребен внес во конзолата. MKSign повторно се отвора. Обично ова е потребно само еднаш; повторете рачно ако Java не работи. Ако веќе ја иницијализиравте Java, прескокнете го овој чекор.</p>
 <p>Choose an institution from the MKSign toolbar.
 For ordinary websites, enable Full Browsing in Settings
 and use the separate Full Browsing window.</p>
@@ -297,11 +302,6 @@ using the RC18 baseline.</p>
 as is, without warranty of any kind. It is not an
 official institutional application and has not been
 approved for production use.</p>
-
-<h3>Project and source code</h3>
-<p><code>https://example.invalid/mksign</code></p>
-<p>Placeholder for the future GitHub repository,
-project documentation and source code.</p>
 
 <hr>
 
@@ -479,6 +479,14 @@ Native Java warnings remain enabled.</small></p>
 			}
 		}()
 		log.Print("JAVA_NATIVE_REGISTRY_PREPARED snapshot_only=true native_decisions_preserved=true")
+		f, openErr := os.OpenFile(cfg, os.O_APPEND|os.O_WRONLY, 0600)
+		if openErr != nil {
+			return true, openErr
+		}
+		_, writeErr := fmt.Fprintf(f, "lockPref(\"extensions.mksign.native.javaInitialized\",%q);\n", strconv.FormatBool(localJavaFixtureRecorded(root)))
+		if writeErr = errors.Join(writeErr, f.Close()); writeErr != nil {
+			return true, writeErr
+		}
 		if notice := nativeJavaInitializationNotice(root); notice != "" {
 			log.Printf("JAVA_INITIALIZATION_NOTICE reason=%s", notice)
 			f, openErr := os.OpenFile(cfg, os.O_APPEND|os.O_WRONLY, 0600)

@@ -74,6 +74,7 @@
     app.appendChild(links);app.appendChild(overflow);
     bar.appendChild(xul(doc,'spacer',{flex:'1'}));
     var scopeButton = typeof host.toggleScope==='function'?button(bar,'mksign-control mksign-scope','',function(){host.toggleScope();}):null;
+    var initialize = typeof host.initializeJava==='function'?button(bar,'mksign-control mksign-initialize-java','',function(){host.initializeJava();}):null;
     var settings = button(bar,'mksign-control mksign-settings','',function(){host.openSettings();});
     var language = button(bar,'mksign-control mksign-language','',function(){lang=lang==='mk'?'en':'mk';host.saveLanguage(lang);update();});
     var toggle = button(bar,'mksign-control mksign-mode','',function(){controller.toggle();});
@@ -85,6 +86,10 @@
       if(typeof host.brandLabel==='function')brand.setAttribute('value',host.brandLabel(lang));
       if(typeof host.scopeHint==='function')brand.setAttribute('tooltiptext',host.scopeHint(lang));
       if(scopeButton){scopeButton.setAttribute('collapsed',host.scopeAvailable()?'false':'true');scopeButton.setAttribute('label',host.scopeLabel(lang));}
+      if(initialize){
+        initialize.setAttribute('label',lang==='mk'?'Иницијализирај Java':'Initialize Java');
+        initialize.setAttribute('tooltiptext',lang==='mk'?'Потребно пред првата употреба на Java; повторете само ако е потребно.':'Required before first Java use; repeat only if needed.');
+      }
       settings.setAttribute('label',s.settings); language.setAttribute('label',lang.toUpperCase()+' / '+(lang==='mk'?'EN':'MK'));
       language.setAttribute('tooltiptext',s.language);
       toggle.setAttribute('label',controller.getMode()==='application'?s.browser:s.application);

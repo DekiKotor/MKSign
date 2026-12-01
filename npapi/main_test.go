@@ -115,6 +115,36 @@ func TestFixtureExactVersionAcrossNavigation(t *testing.T) {
 	}
 }
 
+func TestFixtureCloseNotice(t *testing.T) {
+	for _, path := range []string{"/applet", "/object"} {
+		w := httptest.NewRecorder()
+		fixtureHandlerWithVersion(w, httptest.NewRequest("GET", fixtureOrigin+path, nil), true)
+		body := w.Body.String()
+		for _, want := range []string{"close this window to return to normal MKSign operation", "затворете го овој прозорец", `<param name="java_version" value="1.8.0_291">`} {
+			if !strings.Contains(body, want) {
+				t.Fatalf("missing %q in %s", want, path)
+			}
+		}
+	}
+}
+
+func TestFixtureReportedVersion(t *testing.T) {
+	results.Lock()
+	results.privateVersion, results.otherVersion = false, false
+	results.Unlock()
+	defer func() { results.Lock(); results.privateVersion, results.otherVersion = false, false; results.Unlock() }()
+	for _, value := range []string{"JAVA_ENV:version=1.8.0_291; arch=x86; home=restricted by Java sandbox", "JAVA_ENV:version=1.8.0_513; arch=x86; home=restricted by Java sandbox"} {
+		w := httptest.NewRecorder()
+		fixtureHandler(w, httptest.NewRequest("POST", fixtureOrigin+"/result", strings.NewReader(value)))
+		if w.Code != 204 {
+			t.Fatal(w.Code)
+		}
+	}
+	if !results.privateVersion || !results.otherVersion {
+		t.Fatal("both runtime reports must remain visible")
+	}
+}
+
 func TestDeployment(t *testing.T) {
 	j := t.TempDir()
 	os.Mkdir(filepath.Join(j, "lib"), 0700)

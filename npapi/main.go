@@ -35,7 +35,8 @@ const fixtureOrigin = "http://127.0.0.1:49173"
 
 var results = struct {
 	sync.Mutex
-	ping, bridge bool
+	ping, bridge                 bool
+	privateVersion, otherVersion bool
 }{}
 var portals = map[string]string{"etax": "https://etax-fl.ujp.gov.mk/", "eujp": "https://e-ujp.ujp.gov.mk/"}
 
@@ -272,6 +273,10 @@ func fixtureAppletMarkup(object, pin bool) string {
 }
 
 func fixtureHandler(w http.ResponseWriter, r *http.Request) {
+	fixtureHandlerWithVersion(w, r, fixturePrivateVersion)
+}
+
+func fixtureHandlerWithVersion(w http.ResponseWriter, r *http.Request, exactVersion bool) {
 	if r.Host != "127.0.0.1:49173" {
 		http.Error(w, "invalid host", 400)
 		return
@@ -284,7 +289,7 @@ func fixtureHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		b, _ := assets.ReadFile("assets/page.html")
-		pin := fixturePrivateVersion || r.URL.Query().Get("private-version") == "1"
+		pin := exactVersion || r.URL.Query().Get("private-version") == "1"
 		log.Printf("FIXTURE_MARKUP route=%s exact_private_version=%t", r.URL.Path, pin)
 		markup := fixtureAppletMarkup(r.URL.Path == "/object", pin)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -319,6 +324,13 @@ func fixtureHandler(w http.ResponseWriter, r *http.Request) {
 		if string(b) == "LIVECONNECT:ROUNDTRIP_PASS" {
 			results.bridge = true
 		}
+		if strings.HasPrefix(string(b), "JAVA_ENV:version=") {
+			if strings.HasPrefix(string(b), "JAVA_ENV:version=1.8.0_291; arch=x86;") {
+				results.privateVersion = true
+			} else {
+				results.otherVersion = true
+			}
+		}
 		results.Unlock()
 		w.WriteHeader(204)
 	default:
@@ -349,7 +361,11 @@ func liveGate(mode string) error {
 	}
 	return nil
 }
-func run(mode string, diagnostics bool, health string) (runErr error) {
+func run(mode string, diagnostics bool, health string) error {
+	return runWithFixtureAuthorization(mode, diagnostics, health, false)
+}
+
+func runWithFixtureAuthorization(mode string, diagnostics bool, health string, guiConfirmed bool) (runErr error) {
 	if err := liveGate(mode); err != nil {
 		return err
 	}
@@ -359,6 +375,7 @@ func run(mode string, diagnostics bool, health string) (runErr error) {
 	if timeoutTest {
 		mode = "fixture"
 	}
+	fixturePolicy := selectFixturePolicy(runtime.GOOS == "windows", fixture && !timeoutTest, guiConfirmed, fixturePrivateVersion, fixturePrivateCatalogAgent)
 	if diagnostics {
 		return errors.New("live institution diagnostics are disabled")
 	}
@@ -447,13 +464,18 @@ func run(mode string, diagnostics bool, health string) (runErr error) {
 	if e != nil {
 		return e
 	}
-	defer logFile.Close()
+	defer func() {
+		if err := logFile.Close(); err != nil {
+			runErr = errors.Join(runErr, err)
+		}
+		if release {
+			if err := os.Remove(filepath.Join(root, "run.log")); err != nil && !os.IsNotExist(err) {
+				runErr = errors.Join(runErr, fmt.Errorf("temporary session log cleanup: %w", err))
+			}
+		}
+	}()
 	sessionID := time.Now().UTC().Format("20060102T150405.000000000Z")
-	sessionLog, logErr := openSessionLog(filepath.Join(home, "MKSign", "Logs"), sessionID)
-	if logErr != nil {
-		return logErr
-	}
-	defer sessionLog.Close()
+	sessionLog := activeDiagnosticHistory.start()
 	previousLogOutput := log.Writer()
 	defer log.SetOutput(previousLogOutput)
 	log.SetOutput(io.MultiWriter(logFile, sessionLog, os.Stderr))
@@ -468,20 +490,55 @@ func run(mode string, diagnostics bool, health string) (runErr error) {
 		}
 		log.Printf("SESSION_END id=%s", sessionID)
 	}()
-	if javaAcceptance {
+	if runtime.GOOS == "windows" {
 		pending := filepath.Join(root, "native-java-registry-backup.json")
 		if _, err := os.Lstat(pending); err == nil {
 			if err = recoverNativeJavaRegistry(root, previousJobIdle); err != nil {
 				log.Print("JAVA_NATIVE_REGISTRY_RECOVERY_FAILED")
+				release = false
 				return err
 			}
 			log.Print("JAVA_NATIVE_REGISTRY_RECOVERY_OK")
 		} else if !os.IsNotExist(err) {
+			release = false
 			return err
 		}
 	}
+	if runtime.GOOS == "windows" {
+		// Retry abandoned live-page storage only after session/registry recovery.
+		// Storage cleanup warnings must not prevent ordinary application startup.
+		removed, err := clearAbandonedLivePages(root, previousJobIdle)
+		if removed > 0 {
+			log.Printf("PAGE_SESSION_STORAGE_RECOVERED count=%d", removed)
+		}
+		if err != nil {
+			log.Printf("PAGE_SESSION_STORAGE_CLEANUP_FAILED %v", err)
+		}
+	}
+	var fixtureIdle func() (bool, error)
+	if runtime.GOOS == "windows" {
+		fixtureIdle = previousJobIdle
+	}
+	// Recover first, then discard old diagnostic profiles/traces. Keep runtime,
+	// settings, saved reports and the initialization stamps outside this path.
+	if err := clearFixtureWorkspace(root, fixtureIdle); err != nil {
+		release = false
+		return err
+	}
 	if fixture {
 		log.Print("CAPABILITY " + capabilityLocalFixture)
+		defer func() {
+			if !release {
+				return
+			}
+			if err := clearFixtureWorkspace(root, fixtureIdle); err != nil {
+				release = false
+				runErr = errors.Join(runErr, fmt.Errorf("temporary fixture cleanup: %w", err))
+				log.Print("FIXTURE_STORAGE_CLEANUP_FAILED")
+			} else {
+				log.Print("FIXTURE_STORAGE_CLEANED")
+			}
+		}()
 	}
 	log.Printf("PACKAGE %s base_bytes=%d mode=%s launcher=MKSign-legacy-compatibility", hash, baseBytes, mode)
 	if fixture {
@@ -640,7 +697,10 @@ user_pref("extensions.enabledScopes", 5);
 			if err != nil {
 				return err
 			}
-			profile = filepath.Join(session, "profile-native-v06-completion")
+			profile, err = fixtureShellProfile(session)
+			if err != nil {
+				return err
+			}
 			if err = installShell(profile); err != nil {
 				return err
 			}
@@ -668,12 +728,12 @@ user_pref("extensions.enabledScopes", 5);
 				http.NotFound(w, r)
 				return
 			}
-			fixtureHandler(w, r)
+			fixtureHandlerWithVersion(w, r, fixturePolicy.pin)
 		}), ReadHeaderTimeout: 5 * time.Second}
 		defer s.Close()
 		go s.Serve(l)
 		target = fixtureOrigin + "/applet"
-		if fixturePrivateVersion && !timeoutTest {
+		if fixturePolicy.pin && !timeoutTest {
 			target += "?private-version=1"
 			log.Print("FIXTURE_EXACT_PRIVATE_VERSION_REQUEST 1.8.0_291")
 		}
@@ -686,8 +746,11 @@ user_pref("extensions.enabledScopes", 5);
 		if e = preflight(); e != nil {
 			return e
 		}
+		if guiConfirmed {
+			log.Print("JAVA_INITIALIZATION_GUI_CONFIRMED")
+		}
 		if !bootstrapAccepted(root, hash) {
-			clean, err := guidedBootstrap(jre, env)
+			clean, err := guidedBootstrap(jre, env, guiConfirmed)
 			if err != nil {
 				release = clean
 				return err
@@ -713,7 +776,7 @@ user_pref("extensions.enabledScopes", 5);
 	}
 	var catalogSession string
 	catalogPluginPIDs, catalogChildPIDs := map[int]bool{}, map[int]bool{}
-	if fixture && fixturePrivateCatalogAgent {
+	if fixturePolicy.catalog {
 		catalogSession, e = newCatalogAgentSession(session)
 		if e != nil {
 			return e
@@ -757,6 +820,7 @@ user_pref("extensions.enabledScopes", 5);
 	peakDisk := baseBytes
 	samples := 0
 	missing := false
+	diskMissing := false
 	seen := map[int]bool{}
 	observed := map[string]bool{}
 	evidenceRoot := cache
@@ -787,7 +851,7 @@ user_pref("extensions.enabledScopes", 5);
 		}
 		d, err := treeSize(root)
 		if err != nil {
-			missing = true
+			diskMissing = true
 		} else if d+pkg > peakDisk {
 			peakDisk = d + pkg
 		}
@@ -831,7 +895,7 @@ user_pref("extensions.enabledScopes", 5);
 		time.Sleep(time.Second)
 	}
 	remaining := sample()
-	log.Printf("RESOURCE samples=%d peak_tree_rss_bytes=%d peak_package_plus_data_bytes=%d incomplete=%v remaining_children=%d", samples, peak, peakDisk, missing, remaining)
+	log.Printf("RESOURCE samples=%d peak_tree_rss_bytes=%d peak_package_plus_data_bytes=%d incomplete=%v remaining_children=%d", samples, peak, peakDisk, missing || diskMissing, remaining)
 	if fixtureExpirationDiagnostic(fixture) {
 		dir := filepath.Join(session, "logs")
 		count := 0
@@ -850,8 +914,19 @@ user_pref("extensions.enabledScopes", 5);
 	if job != nil {
 		log.Printf("FIXTURE_JOB_DRAINED sampler_remaining=%d", remaining)
 	}
-	if missing || peak > limit || peakDisk > limit {
-		return errors.New("resource gate failed or evidence incomplete")
+	if fixturePolicy.gui && (diskMissing || peakDisk > limit) {
+		log.Printf("FIXTURE_STORAGE_BENCHMARK_WARNING peak_package_plus_data_bytes=%d benchmark_bytes=%d incomplete=%v", peakDisk, limit, diskMissing)
+	}
+	resourceErr := fixtureResourceError(missing || (!fixturePolicy.gui && diskMissing), peak, peakDisk, limit, fixturePolicy.gui)
+	runtimeErr := fixtureRuntimeError(observed)
+	if resourceErr != nil {
+		log.Print("FIXTURE_RESOURCE_GATE_FAILED")
+	}
+	if runtimeErr != nil {
+		log.Print("FIXTURE_RUNTIME_GATE_FAILED")
+	}
+	if err := errors.Join(resourceErr, runtimeErr); err != nil {
+		return err
 	}
 	if e != nil {
 		return e
@@ -862,6 +937,7 @@ user_pref("extensions.enabledScopes", 5);
 	if fixture {
 		results.Lock()
 		ping, bridge := results.ping, results.bridge
+		privateVersion, otherVersion := results.privateVersion, results.otherVersion
 		results.Unlock()
 		pluginOK := observed["npjp2.dll private=true"] || observed["libnpjp2.so private=true"]
 		jvmOK := observed["jvm.dll private=true"] || observed["libjvm.so private=true"]
@@ -869,20 +945,21 @@ user_pref("extensions.enabledScopes", 5);
 		if !ping || !bridge || !pluginOK || !jvmOK {
 			return errors.New("fixture compatibility gate failed")
 		}
-		for k := range observed {
-			if strings.HasSuffix(k, "private=false") {
-				return errors.New("non-private Java evidence")
-			}
+		if fixturePolicy.gui && (!privateVersion || otherVersion) {
+			return errors.New("GUI fixture did not verify exact Java 8u291 x86 applet version")
 		}
-		if fixturePrivateCatalogAgent {
+		if fixturePolicy.catalog {
 			if e = verifyCatalogAgent(catalogSession, catalogPluginPIDs); e != nil {
 				return e
 			}
 			if len(catalogChildPIDs) == 0 {
 				return errors.New("catalog agent: private child JVM not observed")
 			}
-			log.Print("CATALOG_AGENT_FIXTURE_PASS (experimental; ordinary fixture marker not written)")
-			return nil
+			if !fixturePolicy.gui {
+				log.Print("CATALOG_AGENT_FIXTURE_PASS (experimental; ordinary fixture marker not written)")
+				return nil
+			}
+			log.Print("GUI_FIXTURE_PRIVATE_CATALOG_VERIFIED")
 		}
 		if e = os.WriteFile(filepath.Join(root, "fixture-p12.pass"), []byte(hash+"\n"), 0600); e != nil {
 			return e
@@ -925,12 +1002,19 @@ func main() {
 		}
 		results.Lock()
 		results.ping, results.bridge = false, false
+		results.privateVersion, results.otherVersion = false, false
 		results.Unlock()
-		f := run("fixture", false, "")
+		// Only the successful, authenticated institutional GUI diagnostic transition
+		// carries its existing confirmation into this one fixture invocation.
+		guiConfirmed := *mode == "java-acceptance"
+		f := runWithFixtureAuthorization("fixture", false, "", guiConfirmed)
 		health := "pass"
 		if f != nil {
 			fmt.Fprintln(os.Stderr, "RUN_FAILURE", f)
 			health = "fail"
+		}
+		if !*noErrorDialog {
+			showFixtureResult(f)
 		}
 		e = run(*mode, false, health)
 	}

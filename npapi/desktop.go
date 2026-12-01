@@ -49,7 +49,7 @@ func dashboardView(mk, ready bool, health, java, nonce string) desktopView {
 		v.Health = "Runtime health: localhost fixture passed in this session."
 	}
 	if health == "fail" {
-		v.Health = "Runtime health: localhost fixture failed; see the launcher console and run.log."
+		v.Health = "Runtime health: localhost fixture failed; use Troubleshooting to save a report."
 	}
 	if mk {
 		v.Institution = "Институција"
@@ -65,7 +65,7 @@ func dashboardView(mk, ready bool, health, java, nonce string) desktopView {
 			v.Health = "Локалниот тест е успешен."
 		}
 		if health == "fail" {
-			v.Health = "Локалниот тест не успеа; проверете ги конзолата и run.log."
+			v.Health = "Локалниот тест не успеа; зачувајте извештај преку дијагностиката."
 		}
 		v.Token = "Токени: поддршката не е проверена."
 		v.Diagnostics = "Дијагностика"
@@ -300,7 +300,7 @@ func runDesktop(root, browser, java, health string, ready bool) (clean bool, err
 	case "pass":
 		status += " Local Java and LiveConnect fixture passed."
 	case "fail":
-		status += " Local fixture failed; see run.log."
+		status += " Local fixture failed; save a troubleshooting report."
 	default:
 		status += " Java fixture not run in this session."
 	}

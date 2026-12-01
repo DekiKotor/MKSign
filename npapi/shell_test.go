@@ -74,3 +74,42 @@ func TestGeneralShellUpgradeRefusesUnknown(t *testing.T) {
 		t.Fatal("modified unknown XPI")
 	}
 }
+
+func TestFixtureShellProfile(t *testing.T) {
+	session := t.TempDir()
+	legacy := filepath.Join(session, "profile-native-v06-completion")
+	old := filepath.Join(legacy, "extensions", "app-shell@mksign.local.xpi")
+	if err := os.MkdirAll(filepath.Dir(old), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(old, []byte("old diagnostic shell"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	profile, err := fixtureShellProfile(session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if profile == legacy || filepath.Dir(profile) != session {
+		t.Fatalf("unsafe profile: %s", profile)
+	}
+	if err := installShell(profile); err != nil {
+		t.Fatal(err)
+	}
+	again, err := fixtureShellProfile(session)
+	if err != nil || again != profile {
+		t.Fatalf("profile not stable: %s %v", again, err)
+	}
+	if err := installShell(again); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(old); err != nil || string(b) != "old diagnostic shell" {
+		t.Fatal("legacy profile modified")
+	}
+	current := filepath.Join(profile, "extensions", "app-shell@mksign.local.xpi")
+	if err := os.WriteFile(current, []byte("unknown"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := installShell(profile); err == nil {
+		t.Fatal("overwrote unknown current shell")
+	}
+}

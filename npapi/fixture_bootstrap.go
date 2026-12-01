@@ -1,14 +1,12 @@
 package main
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -17,6 +15,12 @@ const bootstrapVersion = "guided-javacpl-v1"
 
 func bootstrapMarker(root string) string {
 	return filepath.Join(root, "java-bootstrap-"+bootstrapVersion+".pass")
+}
+
+// A prior fixture pass is only a UI hint, not signing approval or a security gate.
+func localJavaFixtureRecorded(root string) bool {
+	b, err := os.ReadFile(filepath.Join(root, "fixture-p12.pass"))
+	return err == nil && string(b) == bootstrapPayload+"\n" && bootstrapAccepted(root, bootstrapPayload)
 }
 func bootstrapStamp(hash string) string { return bootstrapVersion + "\n" + hash + "\n" }
 func bootstrapAccepted(root, hash string) bool {
@@ -35,22 +39,6 @@ func recordBootstrap(root, hash string) error {
 		return errors.Join(err, closeErr)
 	}
 	return os.Rename(f.Name(), bootstrapMarker(root))
-}
-func bootstrapConsent(in io.Reader, out io.Writer, timeout time.Duration) error {
-	fmt.Fprintln(out, "First-launch Java diagnostic: the bundled Java Control Panel may persist per-user deployment state, including the expiration-check preference, beyond MKSign. It does not install Java. Close it without changing settings. Type INITIALIZE within two minutes to consent; anything else cancels.")
-	ch := make(chan string, 1)
-	go func() { s, _ := bufio.NewReader(in).ReadString('\n'); ch <- strings.TrimSpace(s) }()
-	timer := time.NewTimer(timeout)
-	defer timer.Stop()
-	select {
-	case answer := <-ch:
-		if answer != "INITIALIZE" {
-			return errors.New("JAVA_BOOTSTRAP_CANCELLED: consent not given")
-		}
-		return nil
-	case <-timer.C:
-		return errors.New("JAVA_BOOTSTRAP_CANCELLED: consent deadline exceeded")
-	}
 }
 func ensureBootstrapCatalog(dir, javaw string) error {
 	p := filepath.Join(dir, "deployment.properties")
@@ -73,8 +61,9 @@ func ensureBootstrapCatalog(dir, javaw string) error {
 	}
 	return errors.Join(err, closeErr)
 }
-func guidedBootstrap(jre string, env []string) (clean bool, err error) {
-	if err = bootstrapConsent(os.Stdin, os.Stderr, 2*time.Minute); err != nil {
+
+func guidedBootstrap(jre string, env []string, guiConfirmed bool) (clean bool, err error) {
+	if err = bootstrapAuthorization(os.Stdin, os.Stderr, 2*time.Minute, guiConfirmed); err != nil {
 		return true, err
 	}
 	user := os.Getenv("USERPROFILE")

@@ -17,3 +17,15 @@ test('browser startup and double mount rejection',()=>{const s=setup(),h=host({s
 test('malformed profiles and missing host callbacks fail closed',()=>{const s=setup();assert.throws(()=>shell.mount({document:s.doc},host({listProfiles:()=>[{id:'bad'}]})),/Invalid profile/);assert.equal(s.doc.getElementById('mksign-native-toolbar'),null);assert.throws(()=>shell.mount({document:s.doc},host({activateProfile:null})),/Missing host adapter/);});
 
 test('scope brand identifies the browser without replacing native chrome',()=>{const s=setup(),h=host({startupMode:'browser',brandLabel:l=>l==='en'?'MKSign - Full Browsing':'MKSign - MK',scopeHint:()=> 'Java disabled'});const c=shell.mount({document:s.doc},h);const brand=s.all().find(n=>n.getAttribute('class')==='mksign-brand');assert.equal(brand.getAttribute('value'),'MKSign - Full Browsing');assert.equal(s.nav.hasAttribute('collapsed'),false);c.setLanguage('mk');assert.equal(brand.getAttribute('value'),'MKSign - MK');c.destroy();});
+
+test('Initialize Java is explicit, repeatable, localized and absent in other shells',()=>{
+ const s=setup(),h=host({initializeJava:()=>h.calls.push(['initialize'])});
+ const c=shell.mount({document:s.doc},h);
+ const b=s.all().find(n=>n.getAttribute('class').includes('mksign-initialize-java'));
+ assert.ok(b);assert.equal(b.getAttribute('label'),'Initialize Java');
+ assert.equal(h.calls.some(x=>x[0]==='initialize'),false);
+ b.fire('command');b.fire('command');assert.equal(h.calls.filter(x=>x[0]==='initialize').length,2);
+ c.setMode('browser');c.setLanguage('mk');assert.equal(b.getAttribute('label'),'Иницијализирај Java');
+ c.destroy();const h2=host();const c2=shell.mount({document:s.doc},h2);
+ assert.equal(s.all().some(n=>n.getAttribute('class').includes('mksign-initialize-java')),false);c2.destroy();
+});

@@ -126,7 +126,7 @@ func (b *completionBridge) handle(w http.ResponseWriter, r *http.Request) {
 		b.mu.Lock()
 		snapshot := reportSnapshot{b.settings.get(), b.health, b.runtimeVerified, b.middlewareChecked, b.connectivity}
 		b.mu.Unlock()
-		text, err = captureReport(diagnosticLogDir(), filepath.Join(filepath.Dir(diagnosticLogDir()), "Diagnostics"), snapshot)
+		text, err = captureReport(activeDiagnosticHistory.snapshot(), filepath.Join(filepath.Dir(diagnosticLogDir()), "Diagnostics"), snapshot)
 		if err == nil {
 			logDiagnostic("DIAGNOSTIC_EXPORT", nil)
 		}

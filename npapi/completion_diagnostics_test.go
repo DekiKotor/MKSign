@@ -5,19 +5,19 @@ import (
 	"io"
 	"net/http/httptest"
 	"net/url"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
 
 func TestDiagnosticPrivacy(t *testing.T) {
 	d := t.TempDir()
-	os.WriteFile(filepath.Join(d, "1.log"), []byte("2026/11/28 13:00:00 PAGE_HTTP_STATUS password=SECRET\nRAW_COOKIE SECRET\nSESSION_END id=SECRET\n"), 0600)
+	h := &diagnosticHistory{}
+	w := h.start()
+	w.Write([]byte("2026/11/28 13:00:00 PAGE_HTTP_STATUS password=SECRET\nRAW_COOKIE SECRET\nSESSION_END id=SECRET\n"))
 	v := defaultCompletionSettings()
 	v.Shortcuts[0].Label = "SECRET"
 	v.Shortcuts[0].URL = "https://example.org/?token=SECRET"
-	p, e := captureReport(d, d, reportSnapshot{Settings: v, JavaHealth: "not-run"})
+	p, e := captureReport(h.snapshot(), d, reportSnapshot{Settings: v, JavaHealth: "not-run"})
 	if e != nil {
 		t.Fatal(e)
 	}
