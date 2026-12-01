@@ -69,25 +69,6 @@ func openBundledJavaControlPanel(jre string) (bool, error) {
 	if err != nil || !info.Mode().IsRegular() {
 		return true, errors.New("bundled Java Control Panel unavailable")
 	}
-	// This function is reached only after explicit trusted-chrome consent and
-	// normal browser shutdown/registry restoration. Match the existing guided
-	// fixture's first-launch initialization, without overwriting an existing
-	// deployment file or changing native security decisions.
-	if user := os.Getenv("USERPROFILE"); user != "" {
-		deployment := filepath.Join(user, "AppData", "LocalLow", "Sun", "Java", "Deployment")
-		javaw := filepath.Join(jre, "bin", "javaw.exe")
-		if _, err := os.Lstat(filepath.Join(deployment, "deployment.properties")); os.IsNotExist(err) {
-			if info, err := os.Lstat(javaw); err != nil || !info.Mode().IsRegular() {
-				return true, errors.New("bundled javaw unavailable for catalog initialization")
-			}
-			if err := ensureBootstrapCatalog(deployment, javaw); err != nil {
-				return true, fmt.Errorf("initialize missing Java catalog: %w", err)
-			}
-			log.Print("JAVA_STARTUP_CATALOG_INITIALIZED_IF_ABSENT shared_native_state=true owner_consent=true")
-		} else if err != nil {
-			return true, err
-		}
-	}
 	cmd := exec.Command(ctrl)
 	cmd.Dir = filepath.Dir(ctrl)
 	env := []string{}

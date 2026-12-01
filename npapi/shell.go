@@ -44,7 +44,7 @@ func installShell(profile string) error {
 	if err := stageShellFile(filepath.Join(profile, "chrome", "userChrome.css"), "assets/app-shell.css"); err != nil {
 		return err
 	}
-	log.Print("APP_SHELL_STAGED version=1.0.0-rc19")
+	log.Print("APP_SHELL_STAGED version=1.0.0-rc18")
 	return nil
 }
 
@@ -67,7 +67,7 @@ func upgradeGeneralShell(profile string) error {
 		return nil
 	}
 	switch fmt.Sprintf("%x", sha256.Sum256(old)) {
-	case "a4288c523756e583bfcbb8df8d6e2525cf3e4fbe907f046d7fd2a7dc205e9a25", "98e6ad699faf42238c62cbf44319f1c08443c86214287640e4cd5a79ab685f4b", "b0ec11e60333de539beb6a3c1dc388b909546cd279af999d63e3a349c21274d3", "e94ab328272a5659f8a7d03e6070f366ee29b87143868771825aec153657857b", "462cf25401314592ff4852e7cfb023083eb467c5838f5526605b6f732ad280d8":
+	case "98e6ad699faf42238c62cbf44319f1c08443c86214287640e4cd5a79ab685f4b", "b0ec11e60333de539beb6a3c1dc388b909546cd279af999d63e3a349c21274d3", "e94ab328272a5659f8a7d03e6070f366ee29b87143868771825aec153657857b", "462cf25401314592ff4852e7cfb023083eb467c5838f5526605b6f732ad280d8":
 	default:
 		return fmt.Errorf("unknown general browser shell; refusing overwrite")
 	}

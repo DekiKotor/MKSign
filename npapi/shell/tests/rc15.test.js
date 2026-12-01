@@ -15,7 +15,7 @@ function route(site, snapshot, answers=[]){
   w:{gBrowser:{selectedBrowser:'current-browser'}},ui:{getMode:()=> 'application'},
   Services:{prefs:{prefIsLocked:()=>true},prompt:{confirm:()=>answers.shift()===true}},
   get:(k,d)=>k==='customJavaSites'?JSON.stringify(snapshot):k==='javaacceptance'?'true':d,
-  ensureJavaWarmup:()=>true,prefs:()=>JSON.parse(JSON.stringify(settings)),alert:m=>calls.push(['notice',m]),
+  prefs:()=>JSON.parse(JSON.stringify(settings)),alert:m=>calls.push(['notice',m]),
   saveCompletion:(v,done)=>{calls.push(['save',v]);done(null);},nativeRequest:()=>calls.push(['general']),navReport:()=>{},Ci:{nsIContentPolicy:{TYPE_DOCUMENT:1}}};
  vm.runInNewContext('var host={'+bootstrap.slice(start,end)+'};host.activateProfile("test");',scope);
  return calls;

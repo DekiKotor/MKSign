@@ -9,7 +9,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
-	"sync/atomic"
 	"time"
 )
 
@@ -20,7 +19,7 @@ func validateJavaAcceptanceLaunch() error {
 	return validateJavaAcceptancePlatform()
 }
 
-func javaAcceptanceEnvironment(dir string, payload *zip.Reader, base []string, arm, warmupOrigin string, custom ...customJavaSite) ([]string, error) {
+func javaAcceptanceEnvironment(dir string, payload *zip.Reader, base []string, arm string, custom ...customJavaSite) ([]string, error) {
 	if payload == nil {
 		return nil, errors.New("verified payload required")
 	}
@@ -51,7 +50,7 @@ func javaAcceptanceEnvironment(dir string, payload *zip.Reader, base []string, a
 	}
 	// Mandatory private deployment configuration: UJP-only exception
 	// sites. Normal mode never requests the fixture expiration override.
-	if err := writeJavaAcceptanceDeploymentWithWarmup(jre, dir, arm, warmupOrigin, custom...); err != nil {
+	if err := writeJavaAcceptanceDeploymentForProbe(jre, dir, arm, custom...); err != nil {
 		return nil, err
 	}
 	if arm == "compatibility" {
@@ -100,13 +99,6 @@ func writeJavaAcceptanceDeployment(jre, dir string, custom ...customJavaSite) er
 }
 
 func writeJavaAcceptanceDeploymentForProbe(jre, dir, arm string, custom ...customJavaSite) error {
-	return writeJavaAcceptanceDeploymentWithWarmup(jre, dir, arm, "", custom...)
-}
-
-func writeJavaAcceptanceDeploymentWithWarmup(jre, dir, arm, warmupOrigin string, custom ...customJavaSite) error {
-	if warmupOrigin != "" && !validJavaWarmupOrigin(warmupOrigin) {
-		return errors.New("invalid local Java startup origin")
-	}
 	if arm != "" && arm != "compatibility" && !validJavaExpirationProbe(arm) {
 		return errors.New("invalid Java expiration probe arm")
 	}
@@ -121,9 +113,6 @@ func writeJavaAcceptanceDeploymentWithWarmup(jre, dir, arm, warmupOrigin string,
 	}
 	sites := filepath.Join(dir, "exception.sites")
 	exceptions := "https://etax-fl.ujp.gov.mk\nhttps://e-ujp.ujp.gov.mk\n"
-	if warmupOrigin != "" {
-		exceptions += warmupOrigin + "\n"
-	}
 	for _, site := range custom {
 		if site.Exception {
 			exceptions += site.Origin + "\n"
@@ -180,7 +169,7 @@ func javaAcceptanceEnv(base []string, jre, plugin, store string) []string {
 
 // Read-only process observation. Stop the owned job if a child Java runtime or
 // plugin module comes from outside the staged private JRE. This is NOT a sandbox.
-func monitorJavaAcceptance(parent int, jre string, catalog *institutionalCatalog, stop <-chan struct{}, done chan<- struct{}, ready *atomic.Bool, abort func()) {
+func monitorJavaAcceptance(parent int, jre string, catalog *institutionalCatalog, stop <-chan struct{}, done chan<- struct{}, abort func()) {
 	defer close(done)
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
@@ -256,12 +245,6 @@ func monitorJavaAcceptance(parent int, jre string, catalog *institutionalCatalog
 				log.Printf("JAVA_ACCEPTANCE_ABORT catalog evidence: %v", err)
 				abort()
 				return
-			}
-		}
-		if !bad && catalog != nil && ready != nil && !ready.Load() {
-			if verified, _ := catalog.result(); verified {
-				ready.Store(true)
-				log.Print("JAVA_STARTUP_PRIVATE_RUNTIME_OBSERVED")
 			}
 		}
 		if bad {

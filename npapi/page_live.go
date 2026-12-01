@@ -240,7 +240,6 @@ func runLivePageModeWithHealth(root, browser, jre, variant string, javaAcceptanc
 		return true, e
 	}
 	var armed atomic.Bool
-	var warmupRuntimeReady atomic.Bool
 	ready := make(chan struct{})
 	var signal sync.Once
 	var reportCount atomic.Uint32
@@ -260,29 +259,6 @@ func runLivePageModeWithHealth(root, browser, jre, variant string, javaAcceptanc
 		}
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
 		w.Header().Set("Cache-Control", "no-store")
-		if serveJavaWarmup(w, r, host, javaAcceptance, &armed, assets) {
-			return
-		}
-		if r.URL.Path == "/native/java-warmup-status" {
-			if !javaAcceptance || !armed.Load() {
-				http.Error(w, "Java startup unavailable", 403)
-				return
-			}
-			if !authenticatedNative(w, r, host, key) {
-				return
-			}
-			if r.PostForm.Get("bridge") != "ready" {
-				http.Error(w, "Missing bridge evidence", 400)
-				return
-			}
-			if warmupRuntimeReady.Load() {
-				log.Print("JAVA_STARTUP_READY java_call=true liveconnect=true private_runtime_observed=true signing_unverified=true")
-				fmt.Fprint(w, "ready")
-			} else {
-				fmt.Fprint(w, "waiting")
-			}
-			return
-		}
 		if variant == "input" && serveNativeInput(w, r) {
 			return
 		}
@@ -297,7 +273,7 @@ func runLivePageModeWithHealth(root, browser, jre, variant string, javaAcceptanc
 </head>
 <body>
 <h2>MKSign</h2>
-<p><strong>Development build &mdash; RC19-dev2</strong></p>
+<p><strong>Development build &mdash; RC18-dev1</strong></p>
 
 <p>Choose an institution from the MKSign toolbar.
 For ordinary websites, enable Full Browsing in Settings
@@ -321,6 +297,11 @@ using the RC18 baseline.</p>
 as is, without warranty of any kind. It is not an
 official institutional application and has not been
 approved for production use.</p>
+
+<h3>Project and source code</h3>
+<p><code>https://example.invalid/mksign</code></p>
+<p>Placeholder for the future GitHub repository,
+project documentation and source code.</p>
 
 <hr>
 
@@ -470,7 +451,7 @@ Native Java warnings remain enabled.</small></p>
 	if javaAcceptance {
 		optedIn := bridge != nil && bridge.settings.get().LegacyJavaCompatibility
 		arm := javaSessionExpirationArm(javaExpirationProbe, optedIn)
-		cmd.Env, e = javaAcceptanceEnvironment(dir, payload, cmd.Env, arm, "http://"+host, custom...)
+		cmd.Env, e = javaAcceptanceEnvironment(dir, payload, cmd.Env, arm, custom...)
 		if e != nil {
 			return true, e
 		}
@@ -541,7 +522,7 @@ Native Java warnings remain enabled.</small></p>
 		stop := make(chan struct{})
 		stopped := make(chan struct{})
 		catalog.browserPID = cmd.Process.Pid
-		go monitorJavaAcceptance(cmd.Process.Pid, filepath.Join(dir, "java"), catalog, stop, stopped, &warmupRuntimeReady, func() { javaConflict.Store(true); _ = job.force() })
+		go monitorJavaAcceptance(cmd.Process.Pid, filepath.Join(dir, "java"), catalog, stop, stopped, func() { javaConflict.Store(true); _ = job.force() })
 		var once sync.Once
 		finishMonitor = func() {
 			once.Do(func() {
